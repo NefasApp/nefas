@@ -1,0 +1,79 @@
+<!--page $NEFAS. What holding it opens. | $NEFAS is a token on Solana. Holding it opens the phone connection in Nefas. How it is checked and what it does not do. | p-token-->
+<main>
+<section class="phead fit-55">
+  <i class="pane-deco fit-56" data-drift=".3"></i>
+  <div class="wrap tk-head fit-57">
+    <h1>$NEFAS</h1>
+    <p class="lead"><!--when holders-->A token on Solana with one job: holding it opens the phone connection. The rest of Nefas needs no token and no wallet.<!--/when--><!--when everyone-->A token on Solana with one job, the phone connection. It can be set to open for holders. Right now it is open for everybody.<!--/when--></p>
+  </div>
+</section>
+
+<section class="sect tight fit-58">
+  <div class="wrap">
+    <div class="tk-row">
+      <!--when holders--><h2>What holding it opens</h2><!--/when--><!--when everyone--><h2>What it is for</h2><!--/when-->
+      <div class="two">
+        <div>
+          <p class="big-say">The phone connection. Your phone asks, your computer at home answers.</p>
+          <p class="fit-59"><!--when holders-->With at least {{amount}} $NEFAS in your wallet you can pair your phone with the Nefas on your computer and use it from anywhere, encrypted between the two.<!--/when--><!--when everyone-->The relay that connects the two can be set to open only for wallets that hold $NEFAS. While it is not, everybody can pair a phone and nobody is asked for a wallet. This page and the status page always show the setting of this moment.<!--/when--> <a class="ulink fit-34" href="/your-phone">How the phone connection works</a></p>
+        </div>
+        <div class="fig rise"><div class="shadow"></div>
+          <div class="win zero">
+            <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Phone connection</b><span class="sp"></span><span class="chip"><i></i>Solana</span></div>
+            <div class="rows">
+              <div class="row"><span>Wallet</span><b class="check fit-12">7xKq...m4Pd <svg viewBox="0 0 18 18"><path d="M2 9.5 7 14 16 4"/></svg></b></div>
+              <div class="row"><span>$NEFAS in this wallet</span><b class="check fit-13">Yes <svg viewBox="0 0 18 18"><path d="M2 9.5 7 14 16 4"/></svg></b></div>
+              <div class="row"><span>Phone connection</span><b class="check fit-14">Open <svg viewBox="0 0 18 18"><path d="M2 9.5 7 14 16 4"/></svg></b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tk-row">
+      <!--when holders--><h2>How it is checked</h2><!--/when--><!--when everyone--><h2>How it is checked when it is set</h2><!--/when-->
+      <div class="two even">
+        <ol class="rail">
+          <li><h3>Connect a wallet</h3><p>In Nefas on your computer, open Phone and connect a Solana wallet.</p></li>
+          <li><h3>You sign one message</h3><p>It is not a transaction. It costs nothing, moves nothing and only shows that the wallet is yours. The relay then reads the balance from Solana, which is public.</p></li>
+          <li><h3>The connection opens</h3><p>If it does, the phone connection is open. That is all.</p></li>
+        </ol>
+        <ul class="lines">
+          <li class="fit-29"><b>By itself</b><span>The check runs when a wallet connects. There is nothing to claim.</span></li>
+          <li class="fit-29"><b>Nothing moves</b><span>Checking never sends, spends or holds your tokens. They stay in your wallet.</span></li>
+          <li class="fit-29"><b>Checked again</b><span>Once a day while you use it. If the wallet no longer holds enough $NEFAS, the phone connection closes. Nefas on the computer works as before.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tk-row">
+      <h2>What it does not do</h2>
+      <ul class="nots">
+        <li>It does not make Nefas on your computer better, faster or different. That part is the same for everyone.</li>
+        <li>It is not needed to ask, read files, talk, make pictures, keep characters or run tasks.</li>
+        <li>It is not a share in anything and gives no right to money from anyone.</li>
+        <li>It is not an investment and nobody promises what it will be worth.</li>
+        <li>It does not need you to give Nefas your name, your email or an account.</li>
+      </ul>
+    </div>
+
+    <div class="tk-row fit-60">
+      <h2>Where it lives</h2>
+      <ul class="lines">
+        <li><b>Chain</b><span>Solana.</span></li>
+        <li><b>Token address</b><span><!--when token--><code class="mint">{{token}}</code> <button type="button" class="ulink" data-c="{{token}}">Copy</button><br>Use only the address shown on this page, on nefas.app. Copies with the same name are not $NEFAS.<!--/when--><!--when no-token-->There is no address yet, so anything sold under this name today is not $NEFAS. When there is one, it stands here.<!--/when--></span></li>
+        <li><b>Wallet</b><span>Any wallet that works with Solana.</span></li>
+        <li><b>Open source</b><span>The code that does the check is open. You can read exactly what it looks at.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sect dk buyband fit-61">
+  <i class="pane-deco fit-62" data-drift=".3"></i>
+  <div class="wrap fit-57">
+    <div><!--when holders--><h2>Want the phone connection?</h2><!--/when--><!--when everyone--><h2>Buy it only if you want it.</h2><!--/when--><small>Tokens can lose value. Buy at your own risk. <a class="ulink" href="/risk">Read the own risk page</a></small></div>
+    <!--when buy--><a class="btn btn-sun" href="{{buy}}" id="buy"><span>Buy $NEFAS</span><svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true"><path d="M0 7h15M10 1.5 15.5 7 10 12.5" stroke="currentColor" stroke-width="2"/></svg></a><!--/when--><!--when no-buy--><p class="not-yet" id="buy">There is nothing to buy yet. The way to buy it will stand here.</p><!--/when-->
+  </div>
+</section>
+</main>

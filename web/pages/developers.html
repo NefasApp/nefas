@@ -1,0 +1,120 @@
+<!--page Developers. Call Nefas from your own code. | Nefas has a local address, an SDK and an MCP server. Send a question from your own code and get the answer back from your own computer. | p-developers-->
+<main>
+<section class="phead fit-52">
+  <div class="wrap">
+    <h1><span class="l"><span>Call it from</span></span><span class="l"><span>your own code.</span></span></h1>
+    <p class="lead">While Nefas runs it listens at a local address on your computer. Anything you write can send it a question and get the answer back. There is no account in between and no price per request.</p>
+    <div class="addr"><i></i><b>Local address</b><span>http://localhost:4747</span></div>
+  </div>
+</section>
+
+<section class="sect tight fit-53">
+  <div class="wrap">
+    <div class="ref" id="address">
+      <div>
+        <h2>Local address</h2>
+        <p>Plain requests with JSON in and JSON out, in the common chat completions shape. Tools that let you set a base URL work with <code>http://localhost:4747/v1</code>. It answers only on your own computer, and each request carries the access token that Nefas made on the first start.</p>
+        <table class="tbl">
+          <thead><tr><th>Request</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>POST /v1/chat/completions</td><td class="dim">A conversation in the common shape</td></tr>
+            <tr><td>POST /v1/ask</td><td class="dim">One question, also about a folder, with sources</td></tr>
+            <tr><td>POST /v1/pictures</td><td class="dim">Make a picture from words</td></tr>
+            <tr><td>POST /v1/tasks</td><td class="dim">Get a plan for a job. A person says yes</td></tr>
+            <tr><td>GET /v1/models</td><td class="dim">The models on this computer</td></tr>
+            <tr><td>GET /v1/events</td><td class="dim">Downloads, pictures and tasks as they happen</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="codebox"><div class="cap"><b>The access token</b><span>Terminal</span></div>
+<pre data-code="sh">export NEFAS_TOKEN="$(npx nefas token)"</pre></div>
+        <div class="codebox"><div class="cap"><b>Ask a question</b><span>curl</span></div>
+<pre data-code="sh">curl -s http://localhost:4747/v1/chat/completions \
+  -H "Authorization: Bearer $NEFAS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": "Is my business plan bad? Be honest."}]}'</pre></div>
+      </div>
+    </div>
+
+    <div class="ref" id="sdk">
+      <div>
+        <h2>SDK</h2>
+        <p>A small package for JavaScript and TypeScript, with no dependencies. It finds the address and the token of the running Nefas by itself. Add it with <code>npm install nefas-sdk</code>.</p>
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>nefas.ask()</td><td class="dim">One question, one answer, with file and page if you name a folder</td></tr>
+            <tr><td>nefas.stream()</td><td class="dim">The answer piece by piece as it is written</td></tr>
+            <tr><td>nefas.picture()</td><td class="dim">Make a picture, get the PNG</td></tr>
+            <tr><td>nefas.propose()</td><td class="dim">Ask for a plan. Nothing happens before the yes</td></tr>
+            <tr><td>nefas.models()</td><td class="dim">Which models are on this computer</td></tr>
+            <tr><td>nefas.events()</td><td class="dim">What happens in Nefas, as it happens</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="codebox"><div class="cap"><b>Ask about a folder</b><span>JavaScript</span></div>
+<pre data-code="js">import { Nefas } from "nefas-sdk"
+
+const nefas = new Nefas()
+const reply = await nefas.ask("How much notice do I have to give?", { folder: "Lease" })
+
+console.log(reply.answer)
+for (const s of reply.sources) console.log(s.title, s.page ?? "")</pre></div>
+        <div class="codebox"><div class="cap"><b>Piece by piece</b><span>JavaScript</span></div>
+<pre data-code="js">import { Nefas } from "nefas-sdk"
+
+const nefas = new Nefas()
+for await (const e of nefas.stream("Write the toast.")) {
+  if (e.type === "text") process.stdout.write(e.text)
+}</pre></div>
+      </div>
+    </div>
+
+    <div class="ref" id="mcp">
+      <div>
+        <h2>MCP server</h2>
+        <p>MCP is a common way for AI tools to use other programs. Start Nefas as an MCP server and any tool that speaks MCP can ask your local models, read the folders you allow and hand over tasks.</p>
+        <table class="tbl">
+          <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>ask</td><td class="dim">Ask the model on this computer</td></tr>
+            <tr><td>list_folders</td><td class="dim">The folders you added</td></tr>
+            <tr><td>ask_files</td><td class="dim">Ask about one of them, with file and page</td></tr>
+            <tr><td>make_picture</td><td class="dim">Make a picture on this computer</td></tr>
+            <tr><td>run_task</td><td class="dim">Plan a job. It still waits for your yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="codebox"><div class="cap"><b>Add Nefas to an MCP tool</b><span>JSON</span></div>
+<pre data-code="json">{
+  "mcpServers": {
+    "nefas": { "command": "npx", "args": ["nefas", "mcp"] }
+  }
+}</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sect dk">
+  <div class="wrap spec">
+    <div>
+      <h2 class="rise">Before you build.</h2>
+      <p class="lead rise fit-1">A few plain facts that save time.</p>
+      <p class="rise fit-54"><a class="btn btn-sun" href="/docs/code"><span>Open the docs</span></a><a class="btn btn-line" href="{{github}}"><span>Code on GitHub</span></a></p>
+    </div>
+    <ul class="lines rise fit-4">
+      <li><b>The token</b><span>It keeps websites and strangers out. It stands in Settings, and a new one makes the old one useless.</span></li>
+      <li><b>Nefas must run</b><span>The address is there while Nefas is running, and gone when you stop it.</span></li>
+      <li><b>Model names</b><span>Use the short name, like <code>qwen3.5-9b</code>. Leave it out and Nefas uses the model you picked.</span></li>
+      <li><b>Speed</b><span>As fast as the computer it runs on. A bigger model answers better and slower.</span></li>
+      <li><b>Tasks wait</b><span>A task from code gets a plan back. Nothing changes until a person says yes in Nefas.</span></li>
+      <li><b>Tested</b><span>Every sample here also stands in the docs, and a test runs each one before a version goes out.</span></li>
+      <li><b>Open source</b><span>Read the code, change it, send a fix.</span></li>
+    </ul>
+  </div>
+</section>
+</main>

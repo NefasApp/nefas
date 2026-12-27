@@ -1,0 +1,13 @@
+name: Something is wrong
+description: Nefas does not do what it should
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: And what you expected instead. Please leave out anything personal. }
+    validations: { required: true }
+  - type: textarea
+    id: doctor
+    attributes: { label: What the doctor says, description: "The output of: npx nefas doctor", render: text }
+  - type: input
+    id: computer
+    attributes: { label: Computer and model, placeholder: "Windows 11, 16 GB memory, Qwen 3.5 9B" }

@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext", "lib": ["ES2023"],
+    "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": false, "skipLibCheck": true, "types": ["node"], "resolveJsonModule": true, "noUnusedLocals": true
+  },
+  "include": ["app/src/**/*.ts", "packages/*/src/**/*.ts", "relay/src/**/*.ts", "web/src/**/*.ts", "tools/**/*.ts", "tests/**/*.ts"],
+  "exclude": ["web/src/browser", "**/dist"]
+}

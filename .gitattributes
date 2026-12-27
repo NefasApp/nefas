@@ -1,0 +1,6 @@
+# the same line endings on every system, because the build and the tests read these files
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.webp binary
+*.woff2 binary

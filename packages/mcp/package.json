@@ -1,0 +1,12 @@
+{
+  "name": "nefas-mcp",
+  "version": "0.1.0",
+  "description": "Hand the Nefas on this computer to any tool that speaks MCP.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://nefas.app",
+  "repository": { "type": "git", "url": "git+https://github.com/NefasApp/nefas.git", "directory": "packages/mcp" },
+  "bin": { "nefas-mcp": "dist/nefas-mcp.js" },
+  "files": ["dist", "LICENSE", "NOTICES.md", "README.md"],
+  "engines": { "node": ">=20" }
+}

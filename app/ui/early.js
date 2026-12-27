@@ -1,0 +1,1 @@
+(function(){try{var t=localStorage.getItem("nefas-theme");if(t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}})();

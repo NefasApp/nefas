@@ -1,0 +1,22 @@
+designs/
+private/
+node_modules/
+dist/
+.env*
+*.gguf
+*.safetensors
+*.onnx
+*.ort
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.tgz
+*.log
+.DS_Store
+coverage/
+# copied in by the build
+/app/LICENSE
+/app/NOTICES.md
+/packages/*/LICENSE
+/packages/*/NOTICES.md

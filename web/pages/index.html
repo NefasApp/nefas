@@ -1,0 +1,435 @@
+<!--page Nefas. Uncensored AI that lives at your house. | Nefas is uncensored AI that runs on your own computer. One command, open models, and after the download it works without internet. | home-->
+<main id="top">
+
+<section class="hero">
+  <div class="hero-photo">
+    <img class="day" src="hero-day.jpg" alt="A wooden desk at a blue gray wall, with a white lamp, a poster of the planets, a laptop, books and a green plant, by day">
+    <img class="night" src="hero-night.jpg" alt="" aria-hidden="true">
+    <div class="cloud"></div>
+  </div>
+  <div class="hero-copy">
+    <h1><span class="l"><span>Uncensored AI</span></span><span class="l"><span>that lives at</span></span><span class="l"><span>your house.</span></span></h1>
+    <p>One command puts open models on your own computer, and after the download they work without internet.</p>
+    <div class="hero-cta">
+      <a class="btn btn-sun" href="/start"><span>Get Nefas</span><svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true"><path d="M0 7h15M10 1.5 15.5 7 10 12.5" stroke="currentColor" stroke-width="2"/></svg></a>
+      <a class="btn btn-line" href="#what"><span>See how it works</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="what" id="what">
+  <div class="wrap">
+    <div>
+      <h2 class="rise">Ask it like you would ask a blunt friend.</h2>
+      <p class="lead rise fit-1">Nefas is uncensored AI that runs on your own computer. Some questions get a lecture elsewhere. Here an adult question gets a straight answer, and the questions you ask and the files you give it stay on your computer.</p>
+      <ul class="facts rise fit-2">
+        <li>No account</li>
+        <li>No subscription</li>
+        <li>No price per question</li>
+      </ul>
+      <p class="latin rise fit-3"><b>Nefas</b> is Latin for forbidden. Say NEH-fas.</p>
+    </div>
+    <div class="room1 rise fit-4">
+      <div class="wall"><i class="beam" data-drift=".22"></i><i class="beam b2" data-drift=".22"></i></div>
+      <div class="shadow"></div>
+      <div class="win" data-play="type">
+        <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Nefas</b><span>localhost:4747</span><span class="sp"></span><span class="chip"><i></i>{{model:qwen3.5-9b:name}}</span></div>
+        <div class="msgs">
+          <div class="said you">Here is my business plan. Is it bad? Be honest.</div>
+          <div class="said it" data-type>Parts of it, yes. You count on 40 customers in the first month and the plan never says how they find you. Your price covers materials but not your own hours. The idea itself is fine. Fix those two numbers before you spend anything.</div>
+          <div class="said you">So should I quit my job for it?</div>
+          <div class="said it" data-type>Not yet. Sell it to ten people on weekends first.</div>
+        </div>
+        <div class="ask-bar"><span>Ask anything</span><span class="sp"></span><span class="chip hot"><i></i>Internet not in use</span><span class="go"><svg width="14" height="12" viewBox="0 0 18 14" fill="none"><path d="M0 7h15M10 1.5 15.5 7 10 12.5" stroke="currentColor" stroke-width="2.2"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="start" id="start">
+  <div class="stage">
+    <i class="ray" data-drift=".5"></i>
+    <div class="left">
+      <h2>Four steps from nothing to an answer.</h2>
+      <div class="list">
+        <i class="sun" id="sun"></i>
+        <ol class="steps" id="steps">
+          <li class="step">
+            <div class="step-t"><h3>Run one command</h3><p>Type it in a terminal. Nefas opens in your browser.</p></div>
+            <div class="pane"><div class="pane-in"><div class="shadow"></div>
+              <div class="win term">
+                <div class="win-bar"><span class="sq"></span><span class="sq"></span><span>Terminal</span></div>
+<pre><span class="dim">~ $</span> <span class="sunc">npx nefas</span>
+
+<b>Nefas</b> is open in your browser.
+<span class="dim">If no window came up, open this address (it works once):</span>
+<span class="sunc">http://localhost:4747/#in=...</span>
+
+Leave this window open while you use it.
+<span class="dim">Ctrl+C stops Nefas.</span>
+<span class="caret"></span></pre>
+              </div></div>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-t"><h3>It looks at your computer</h3><p>It suggests the open model that fits and says how big the download is before it starts.</p></div>
+            <div class="pane"><div class="pane-in"><div class="shadow"></div>
+              <div class="win">
+                <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Nefas</b><span>localhost:4747</span></div>
+                <div class="rows">
+                  <div class="row"><span>This computer</span><b>Laptop, 8 cores</b></div>
+                  <div class="row"><span>Memory</span><b>16 GB</b></div>
+                  <div class="row"><span>Free space</span><b>212 GB</b></div>
+                </div>
+                <div class="pick"><div><small>Fits this computer</small><strong>{{model:qwen3.5-9b:name}}</strong></div><span class="size">{{model:qwen3.5-9b:size}} download</span></div>
+                <div class="others"><span class="chip">{{model:qwen3.5-4b:name}}, {{model:qwen3.5-4b:size}}, faster</span><span class="chip">{{model:gemma-4-12b:name}}, {{model:gemma-4-12b:size}}, wants {{model:gemma-4-12b:memory}} memory</span></div>
+              </div></div>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-t"><h3>It downloads the model</h3><p>One time, between 1.3 and 20 gigabytes, you choose. After this it works without internet.</p></div>
+            <div class="pane"><div class="pane-in"><div class="shadow"></div>
+              <div class="win">
+                <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Nefas</b><span>localhost:4747</span></div>
+                <div class="dl">
+                  <h4>{{model:qwen3.5-9b:name}}</h4>
+                  <p class="sub">Open model, saved on this computer</p>
+                  <div class="bar" id="dlbar"><i></i></div>
+                  <div class="dl-num"><span><b id="dlnum">{{model:qwen3.5-9b:number}}</b> of {{model:qwen3.5-9b:size}}</span><span id="dlstate">Done. Ready to use.</span></div>
+                  <p class="dl-note">After this, Nefas works without internet.</p>
+                </div>
+              </div></div>
+            </div>
+          </li>
+          <li class="step">
+            <div class="step-t"><h3>Ask, with the internet off</h3><p>The model answers from your own computer. Swap model whenever you want.</p></div>
+            <div class="pane"><div class="pane-in"><div class="shadow"></div>
+              <div class="win" data-play="type" id="askwin">
+                <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Nefas</b><span>localhost:4747</span><span class="sp"></span><span class="chip hot"><i></i>Internet off</span></div>
+                <div class="msgs">
+                  <div class="said you">My landlord sent a new contract. Tell me what is wrong with it.</div>
+                  <div class="said it" data-type>Paste it in or point me at the file. I will go through it line by line and tell you which parts are bad for you, in plain words.</div>
+                </div>
+                <div class="ask-bar"><span>Ask anything</span><span class="sp"></span><span class="chip"><i></i>{{model:qwen3.5-9b:name}}</span><span class="go"><svg width="14" height="12" viewBox="0 0 18 14" fill="none"><path d="M0 7h15M10 1.5 15.5 7 10 12.5" stroke="currentColor" stroke-width="2.2"/></svg></span></div>
+              </div></div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+    <div class="right" id="panes"></div>
+  </div>
+</section>
+
+<section class="rooms" id="rooms">
+  <div class="wrap">
+    <div>
+      <h2 class="rise">One house, six rooms.</h2>
+      <p class="lead rise fit-1">Each thing Nefas does has its own room. Walk in where you need to be. All of it runs on the same computer, with the model you picked. <a class="ulink" href="/features">See every room</a></p>
+      <div class="plan rise fit-5">
+        <svg viewBox="0 0 560 610" role="img" aria-label="Floor plan with six rooms: ask, your files, voice, pictures, characters and tasks">
+          <polygon class="patch" id="patch" points="26,0 138,0 112,124 0,124"/>
+          <g class="walls">
+            <path class="wall" d="M20 300V20h520v570H20V350"/>
+            <path class="wall" d="M250 20v160M250 232v28M400 20v240M20 260h68M140 260h170M362 260h96M510 260h30"/>
+            <path class="wall" d="M20 340h40M112 340h130M294 340h110M456 340h84M180 340v250M345 340v250"/>
+            <path class="thin" d="M88 260a52 52 0 0 1 52-52M310 260a52 52 0 0 1 52-52M458 260a52 52 0 0 1 52-52M60 340a52 52 0 0 0 52 52M242 340a52 52 0 0 0 52 52M404 340a52 52 0 0 0 52 52M250 180a52 52 0 0 0-52 52M20 300a50 50 0 0 0 50 50"/>
+            <path class="thin" d="M88 260v-52M310 260v-52M458 260v-52M112 340v52M294 340v52M456 340v52M250 232h-52M20 350h50"/>
+            <path class="thin" d="M70 14h120M70 26h120M440 14h70M440 26h70M546 380v150M534 380v150M60 596h80M60 584h80M220 596h70M220 584h70M14 80v100M26 80v100"/>
+          </g>
+          <g class="furn" aria-hidden="true">
+            <rect class="a rug" x="52" y="150" width="126" height="98"/>
+            <rect class="w" x="60" y="160" width="110" height="44"/><rect class="p" x="96" y="168" width="36" height="24"/><circle class="a" cx="152" cy="176" r="8"/><rect class="o" x="100" y="212" width="30" height="24" rx="5"/>
+            <circle class="l" cx="224" cy="46" r="12"/><path class="n" d="M224 34v24M214 40l20 12M234 40l-20 12"/>
+            <rect class="w" x="374" y="118" width="20" height="96"/><rect class="c" x="377" y="122" width="14" height="9"/><rect class="l" x="377" y="133" width="14" height="7"/><rect class="a" x="377" y="142" width="14" height="10"/><rect class="o" x="377" y="154" width="14" height="6"/><rect class="c" x="377" y="162" width="14" height="8"/><rect class="l" x="377" y="172" width="14" height="10"/><rect class="a" x="377" y="184" width="14" height="7"/><rect class="o" x="377" y="193" width="14" height="9"/><rect class="c" x="377" y="204" width="14" height="7"/>
+            <rect class="c" x="270" y="150" width="42" height="42" rx="8"/><rect class="o" x="276" y="156" width="30" height="30" rx="5"/><circle class="a" cx="330" cy="160" r="7"/>
+            <rect class="a rug" x="424" y="126" width="66" height="96"/><rect class="l" x="502" y="118" width="30" height="104" rx="7"/><rect class="o" x="508" y="126" width="18" height="40" rx="4"/><rect class="o" x="508" y="172" width="18" height="40" rx="4"/><rect class="w" x="444" y="150" width="28" height="46"/><circle class="l" cx="418" cy="232" r="10"/><path class="n" d="M418 222v20M409 227l18 10M427 227l-18 10"/>
+            <circle class="l" cx="500" cy="300" r="10"/><path class="n" d="M500 290v20M491 295l18 10M509 295l-18 10"/><rect class="w" x="150" y="290" width="44" height="14"/><rect class="c" x="154" y="293" width="10" height="8"/><rect class="o" x="168" y="293" width="10" height="8"/>
+            <rect class="w" x="40" y="512" width="104" height="52"/><rect class="p" x="48" y="520" width="34" height="36"/><rect class="c" x="88" y="520" width="14" height="14"/><rect class="l" x="106" y="520" width="14" height="14"/><rect class="a" x="124" y="520" width="14" height="14"/><circle class="o" cx="158" cy="566" r="9"/>
+            <rect class="o" x="198" y="506" width="96" height="72" rx="4"/><rect class="c" x="236" y="506" width="58" height="72" rx="4"/><rect class="p" x="204" y="514" width="24" height="24" rx="4"/><rect class="p" x="204" y="546" width="24" height="24" rx="4"/><rect class="w" x="306" y="508" width="20" height="20"/><circle class="a" cx="316" cy="518" r="6"/>
+            <rect class="w" x="358" y="546" width="170" height="30"/><rect class="o" x="366" y="552" width="30" height="10"/><path class="n" d="M410 552v18M420 552v18M430 552v18"/><rect class="c" x="446" y="552" width="22" height="16"/><rect class="l" x="476" y="552" width="16" height="16"/><circle class="o" cx="424" cy="524" r="9"/><rect class="w" x="500" y="400" width="30" height="60"/><path class="n" d="M500 420h30M500 440h30"/>
+          </g>
+          <rect class="rm" data-r="0" x="20" y="20" width="230" height="240"/><g data-l="0"><text x="42" y="70">Study</text><text class="cap" x="44" y="101">Ask</text></g>
+          <rect class="rm" data-r="1" x="250" y="20" width="150" height="240"/><g data-l="1"><text x="270" y="70">Library</text><text class="cap" x="270" y="101">Your files</text></g>
+          <rect class="rm" data-r="2" x="400" y="20" width="140" height="240"/><g data-l="2"><text x="416" y="70">Living room</text><text class="cap" x="416" y="101">Voice</text></g>
+          <rect class="rm" data-r="3" x="20" y="340" width="160" height="250"/><g data-l="3"><text x="44" y="450">Studio</text><text class="cap" x="44" y="481">Pictures</text></g>
+          <rect class="rm" data-r="4" x="180" y="340" width="165" height="250"/><g data-l="4"><text x="200" y="450">Guest room</text><text class="cap" x="200" y="481">Characters</text></g>
+          <rect class="rm" data-r="5" x="345" y="340" width="195" height="250"/><g data-l="5"><text x="366" y="450">Workshop</text><text class="cap" x="366" y="481">Tasks</text></g>
+          <text x="262" y="306">Hall</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="room-view" id="roomview">
+      <article class="rv on">
+        <div class="rv-head"><span>The study</span><h3>Ask open models. Swap whenever you want.</h3></div>
+        <p class="say">Chat with open uncensored models. If one is too slow or too careful for the job, pick another from the list and keep going.</p>
+        <figure><div class="shadow"></div>
+          <div class="win" data-play="type">
+            <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Ask</b><span class="sp"></span><span class="chip hot on"><i></i>{{model:qwen3.5-9b:name}}</span></div>
+            <ul class="menu"><li class="cur">{{model:qwen3.5-9b:name}} <small>in use</small></li><li>{{model:gemma-4-12b:name}} <small>{{model:gemma-4-12b:size}}</small></li><li>{{model:qwen3.5-4b:name}} <small>{{model:qwen3.5-4b:size}}</small></li></ul>
+            <div class="msgs fit-6">
+              <div class="said you fit-7">Write my villain's first line. He should be really cruel.</div>
+              <div class="said it fit-8" data-type>"You walked all this way to beg. Good. Do it where the light is, so I can watch." Colder, or louder?</div>
+              <div class="said you fit-7">Colder.</div>
+              <div class="said it fit-8" data-type>"I had forgotten your name. Thank you for coming to remind me why."</div>
+            </div>
+          </div>
+        </figure>
+      </article>
+
+      <article class="rv">
+        <div class="rv-head"><span>The library</span><h3>Point it at a folder and ask what is in it.</h3></div>
+        <p class="say">Nefas reads the files you choose, on your computer. Every answer shows which file it came from, so you can check it.</p>
+        <figure><div class="shadow"></div>
+          <div class="win" data-play="type">
+            <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Your files</b><span>Documents / Lease</span></div>
+            <div class="split">
+              <div><ul class="files">
+                <li class="dir">Lease</li>
+                <li class="hit f-pdf">lease-2026.pdf</li>
+                <li class="hit f-pdf">addendum.pdf</li>
+                <li class="f-jpg">deposit-receipt.jpg</li>
+                <li class="f-txt">emails-landlord.txt</li>
+                <li class="f-jpg">flat-when-we-moved-in.jpg</li>
+              </ul></div>
+              <div class="msgs">
+                <div class="said you">Tell me what is wrong with this contract.</div>
+                <div class="said it" data-type>Two things. You must give six months notice, the landlord only one. And the deposit can be kept for "any wear", which has no limit.
+                  <div class="src"><span class="chip hot"><i></i>lease-2026.pdf, page 4</span><span class="chip hot"><i></i>addendum.pdf, page 1</span></div></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </article>
+
+      <article class="rv">
+        <div class="rv-head"><span>The living room</span><h3>Talk to it and hear it answer.</h3></div>
+        <p class="say">Say it out loud instead of typing. Nefas listens, answers in a voice, and shows the words so you can read along. English at first, 24 more languages to add.</p>
+        <figure><div class="shadow"></div>
+          <div class="win">
+            <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Voice</b><span class="sp"></span><span class="chip hot on"><i></i>Speaking</span></div>
+            <div class="voice">
+              <div class="wave" id="wave"></div>
+              <div class="line"><span>You said</span><p>Should I quit my job?</p></div>
+              <div class="line"><span>Nefas says</span><p>Maybe. Tell me what a bad week there looks like, and what you would do the Monday after you left.</p></div>
+              <div class="vset"><span class="chip"><i></i>Voice: low and calm</span><span class="chip"><i></i>Speed: normal</span><span class="chip on"><i></i>Microphone on</span></div>
+            </div>
+          </div>
+        </figure>
+      </article>
+
+      <article class="rv">
+        <div class="rv-head"><span>The studio</span><h3>Make pictures on your own computer.</h3></div>
+        <p class="say">Describe what you want to see. The picture is made by your computer and stays there, as an ordinary file.</p>
+        <figure><div class="shadow"></div>
+          <div class="win">
+            <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Pictures</b><span class="sp"></span><span class="chip on"><i></i>Made on this computer</span></div>
+            <div class="pic" id="pic">
+              <div class="img"><img class="day" src="picture-day.jpg" alt="A ginger cat lying on its back on a cushion in the sun by a window, made by Nefas"><img class="night" src="picture-night.jpg" alt="" aria-hidden="true"><div class="veil"></div></div>
+              <aside>
+                <div><small>You asked for</small>A ginger cat lying on its back on a cushion, stretching in the sun by a window</div>
+                <div><small>Size</small>768 by 768</div>
+                <div><small>Made by</small>FLUX.2 klein 4B</div>
+                <span class="again">Make another</span>
+              </aside>
+            </div>
+          </div>
+        </figure>
+      </article>
+
+      <article class="rv">
+        <div class="rv-head"><span>The guest room</span><h3>Characters that stay the way you made them.</h3></div>
+        <p class="say">Give one a name, a way of talking and things to remember. Keep several, and each one picks up where you left off.</p>
+        <figure><div class="shadow"></div>
+          <div class="win">
+            <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Characters</b><span class="sp"></span><span class="chip"><i></i>3 kept</span></div>
+            <div class="chars">
+              <ul><li class="cur"><em class="av fit-9">M</em><span>Mara<small>Editor</small></span></li><li><em class="av fit-10">C</em><span>Coach<small>Money and work</small></span></li><li><em class="av fit-11">T</em><span>Old Tom<small>Story villain</small></span></li></ul>
+              <div class="sheet">
+                <div class="row"><span>Name</span><b>Mara</b></div>
+                <div class="row"><span>Way of talking</span><b>Dry and short. Never flatters. Says what to cut first.</b></div>
+                <div class="row"><span>Remembers</span><b>I am writing a crime novel. Chapter nine is too slow. My deadline is in March.</b></div>
+                <div class="row"><span>Last said</span><b>"Chapter nine again? Send it. I already know where it drags."</b></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </article>
+
+      <article class="rv">
+        <div class="rv-head"><span>The workshop</span><h3>Hand it a job. It asks before it touches anything.</h3></div>
+        <p class="say">Sort a folder, rename files, make a table out of a pile of papers. Nefas shows every change first and waits for your yes. It has no way to delete a file.</p>
+        <figure><div class="shadow"></div>
+          <div class="win">
+            <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Tasks</b><span>Downloads, 286 files</span></div>
+            <div class="task" id="task">
+              <p class="want">Sort my Downloads folder</p>
+              <ol class="plan-steps">
+                <li><i>1</i><span>Make folders Pictures, Documents and Music</span><small>3 new folders</small></li>
+                <li><i>2</i><span>Move files into them by kind</span><small>212 files</small></li>
+                <li><i>3</i><span>Rename the photos by their date</span><small>38 files</small></li>
+                <li><i>4</i><span>Leave everything else where it is</span><small>74 files</small></li>
+              </ol>
+              <div class="wait"><p>Nothing has changed yet. Waiting for your yes.</p><div class="yes"><span class="n">Change the plan</span><span class="y">Yes, do it</span></div></div>
+            </div>
+          </div>
+        </figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="phone" id="phone">
+  <div class="grid">
+    <div class="txt">
+      <h2 class="rise">The phone asks. The computer at home answers.</h2>
+      <p class="lead rise fit-1">Use the AI on your computer from your phone, wherever you are. The question travels home, the model there answers, and the answer travels back.</p>
+      <ul class="pfacts rise fit-2">
+        <li><b>Encrypted</b><span>Between your phone and your computer.</span></li>
+        <li><b>Stay on</b><span>The computer at home has to be on.</span></li>
+        <!--when holders--><li><b>$NEFAS</b><span>Holding it opens the phone connection.</span></li><!--/when--><!--when everyone--><li><b>Open</b><span>For everybody right now, with no wallet.</span></li><!--/when-->
+      </ul>
+      <a class="ulink more-link rise" href="/your-phone">How the phone connection works</a>
+    </div>
+    <div class="photo" id="photo2">
+      <div class="crop"><img class="day" data-drift="-.08" src="second-day.jpg" alt="A long wooden desk with an old cream lamp, a laptop, books, a small globe and a green plant">
+      <img class="night" data-drift="-.08" src="second-night.jpg" alt="" aria-hidden="true"></div>
+      <div class="wire" id="wire"></div>
+      <span class="wire-tag">Encrypted between the two</span>
+      <div class="device rise">
+        <div class="scr" data-play="type">
+          <div class="top"><b>Nefas at home</b><span><i></i>Desk computer, {{model:qwen3.5-9b:name}}</span></div>
+          <div class="msgs">
+            <div class="said you">New job offer. Pay is 12% more, rent there is 30% more. Take it?</div>
+            <div class="said it" data-type>On those numbers you end up with less each month. Take it only if the work itself is the reason.</div>
+            <div class="said you">It is. I am bored here.</div>
+            <div class="said it" data-type>Then ask them to cover the move. Bored is expensive too.</div>
+          </div>
+          <div class="ask-bar"><span>Ask your computer</span><span class="sp"></span><span class="go"><svg width="14" height="12" viewBox="0 0 18 14" fill="none"><path d="M0 7h15M10 1.5 15.5 7 10 12.5" stroke="currentColor" stroke-width="2.2"/></svg></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="build" id="build">
+  <div class="wrap">
+    <div class="code rise">
+      <i class="glow" data-drift=".3"></i>
+      <div class="box">
+        <div class="tabsbar" id="codetabs"><button class="on">Local address</button><button>SDK</button><button>MCP server</button></div>
+        <div class="codes" id="codes">
+<pre class="on" data-code="sh">curl -s http://localhost:4747/v1/chat/completions \
+  -H "Authorization: Bearer $NEFAS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": "Is my business plan bad? Be honest."}]}'</pre>
+<pre data-code="js">import { Nefas } from "nefas-sdk"
+
+const nefas = new Nefas()
+const reply = await nefas.ask("How much notice do I have to give?", { folder: "Lease" })
+
+console.log(reply.answer)
+for (const s of reply.sources) console.log(s.title, s.page ?? "")</pre>
+<pre data-code="json">{
+  "mcpServers": {
+    "nefas": { "command": "npx", "args": ["nefas", "mcp"] }
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2 class="rise">Your own code can call it.</h2>
+      <p class="lead rise fit-1">Nefas has a local address on your computer. Anything you write can send it a question and get the answer back, with no account in between. It speaks the common chat completions shape.</p>
+      <ul class="blist rise fit-2">
+        <li><b>Local address</b><span>Plain requests to localhost.</span></li>
+        <li><b>SDK</b><span>A few lines in your own project.</span></li>
+        <li><b>MCP server</b><span>Hand Nefas to other AI tools.</span></li>
+      </ul>
+      <a class="ulink more-link rise" href="/developers">Read the developer pages</a>
+    </div>
+  </div>
+</section>
+
+<section class="token" id="token">
+  <div class="wrap">
+    <div class="fig rise">
+      <div class="plane"></div><div class="shadow"></div>
+      <div class="win zero" id="tokenwin">
+        <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Phone connection</b><span class="sp"></span><span class="chip"><i></i>Solana</span></div>
+        <div class="rows">
+          <div class="row"><span>Wallet</span><b class="check fit-12">7xKq...m4Pd <svg viewBox="0 0 18 18"><path d="M2 9.5 7 14 16 4"/></svg></b></div>
+          <div class="row"><span>$NEFAS in this wallet</span><b class="check fit-13">Yes <svg viewBox="0 0 18 18"><path d="M2 9.5 7 14 16 4"/></svg></b></div>
+          <div class="row"><span>Phone connection</span><b class="check fit-14">Open <svg viewBox="0 0 18 18"><path d="M2 9.5 7 14 16 4"/></svg></b></div>
+        </div>
+        <p class="note"><!--when holders-->Checked by itself when you connect a wallet. Nothing to claim.<!--/when--><!--when everyone-->How it looks when it is set to holders. Nothing to claim.<!--/when--></p>
+      </div>
+    </div>
+    <div>
+      <!--when holders--><h2 class="rise">$NEFAS opens the phone connection.</h2><!--/when--><!--when everyone--><h2 class="rise">$NEFAS, the token of the house.</h2><!--/when-->
+      <p class="lead rise fit-1"><!--when holders-->$NEFAS is on Solana. Hold at least {{amount}}, connect your wallet once, and your phone can reach the Nefas at home. The rest of Nefas needs no wallet at all.<!--/when--><!--when everyone-->$NEFAS is on Solana. Its one job is the phone connection, which can be set to open for holders. Right now it is open for everybody, and Nefas asks for no wallet.<!--/when--></p>
+      <div class="cta rise fit-2">
+        <a class="btn btn-sun" href="/token"><span>Buy $NEFAS</span><svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true"><path d="M0 7h15M10 1.5 15.5 7 10 12.5" stroke="currentColor" stroke-width="2"/></svg></a>
+        <small><!--when no-token-->It has no address yet. When it has one, it stands on that page. <!--/when-->Tokens can lose value. Buy at your own risk.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="need" id="need">
+  <div class="wrap">
+    <div class="top">
+      <h2 class="rise">An ordinary computer is enough. More memory is better.</h2>
+      <p class="lead rise fit-1">Nefas runs on Mac, Windows and Linux. 8 GB of memory runs a small model. With 16 GB or more you can run a bigger one, and bigger ones answer better.</p>
+    </div>
+    <div class="ruler rise fit-15" id="ruler">
+      <div class="axis"></div>
+      <div class="tick fit-16">8 GB<small>memory</small></div>
+      <div class="tick fit-17">16 GB</div>
+      <div class="tick fit-18">24 GB</div>
+      <div class="mbar fit-19" data-min="0"><b>{{model:qwen3.5-4b:name}}</b><span>Small and fast. {{model:qwen3.5-4b:size}} download.</span></div>
+      <div class="mbar fit-20" data-min="1"><b>{{model:qwen3.5-9b:name}}</b><span>The everyday one. {{model:qwen3.5-9b:size}} download.</span></div>
+      <div class="mbar fit-21" data-min="2"><b>{{model:gemma-4-12b:name}}</b><span>{{model:gemma-4-12b:size}} download.</span></div>
+      <div class="mark" id="mark"><em id="marktxt">Your computer, 16 GB</em></div>
+    </div>
+    <div class="foot rise">
+      <span><b>Works on</b> Mac, Windows, Linux</span>
+      <span><b>Also needed</b> Node.js 22.18 or newer</span>
+      <span><b>First download</b> from 1.3 GB, one time</span>
+      <span><b>After that</b> no internet needed</span>
+      <span><a class="ulink" href="/models">See the models</a></span>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="questions">
+  <div class="wrap">
+    <div>
+      <h2 class="rise">Questions at the door.</h2>
+      <p class="lead rise fit-1">Short, honest answers. If yours is missing, the code is open and you can read exactly what Nefas does. <a class="ulink" href="/questions">All questions</a></p>
+    </div>
+    <ul class="qa rise fit-4" id="qa">
+      <li class="open"><button aria-expanded="true">What does uncensored mean here?<i></i></button><div class="ans"><div><p>Nefas runs open models whose refusals were taken out. Ask an adult question, get a straight answer. Three things stay out, for everybody: anything sexual with minors, sexual pictures of real people, and help with building weapons. What you do with an answer is up to you.</p></div></div></li>
+      <li><button aria-expanded="false">Does it need the internet?<i></i></button><div class="ans"><div><p>For the downloads, yes. After that it works without internet. Web search and the phone connection need it, and both stay off until you switch them on.</p></div></div></li>
+      <li><button aria-expanded="false">What does it cost?<i></i></button><div class="ans"><div><p>Nothing to run. There is no account, no subscription and no price per question. It uses your computer and your electricity.</p></div></div></li>
+      <li><button aria-expanded="false">Where do my questions and files go?<i></i></button><div class="ans"><div><p>They stay on your computer. The model runs there, so an answer needs nothing sent away. Two switches change that, and both are off at first. With web search on, your search words go out. With the phone connection on, what you ask and read on the phone travels encrypted between the two.</p></div></div></li>
+      <li><button aria-expanded="false">Will it run on my computer?<i></i></button><div class="ans"><div><p>On a Mac, Windows or Linux computer with 8 GB of memory you can run a small model. 16 GB or more is better. The first download is between 1.3 and 20 gigabytes, depending on the model.</p></div></div></li>
+      <li><button aria-expanded="false">Is it as good as the big online AIs?<i></i></button><div class="ans"><div><p>No. Models that fit on a home computer are smaller. They write well, think a problem through and read your files, and they are sometimes wrong. Check anything that matters.</p></div></div></li>
+      <li><button aria-expanded="false">Can it change things on my computer?<i></i></button><div class="ans"><div><p>Only when you hand it a task, and only after your yes. It shows every change first and waits. It cannot delete files, and one press undoes what it did.</p></div></div></li>
+      <li><button aria-expanded="false">Do I need $NEFAS or a wallet?<i></i></button><div class="ans"><div><p><!--when holders-->Only for the phone connection. Holding at least {{amount}} $NEFAS on Solana opens it, and it is checked by itself when you connect a wallet. Everything else works with no wallet.<!--/when--><!--when everyone-->No. Nothing in Nefas asks for a wallet right now, the phone connection included. The phone connection can be set to open for holders of $NEFAS. If that is switched on, this answer changes with it.<!--/when--></p></div></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="close">
+  <div class="panes"><i data-drift=".35"></i><i data-drift=".35"></i><i data-drift=".35"></i></div>
+  <div class="wrap">
+    <h2 class="rise">Bring it home.</h2>
+    <p class="rise fit-1">One command. It tells you the size of the download before it starts, and after that it is yours to ask.</p>
+    <div class="cmd rise fit-2"><span><span class="p">$</span> npx nefas</span><button id="copy" data-c="npx nefas">Copy</button></div>
+    <div class="more rise fit-3"><a class="ulink" href="{{github}}">Read the code on GitHub</a><a class="ulink" href="/token">Buy $NEFAS</a></div>
+  </div>
+</section>
+
+</main>

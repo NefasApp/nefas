@@ -1,0 +1,13 @@
+{
+  "name": "nefas",
+  "version": "0.1.0",
+  "description": "Uncensored AI that runs on your own computer. One command, open models, works without internet after the download.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://nefas.app",
+  "repository": { "type": "git", "url": "git+https://github.com/NefasApp/nefas.git", "directory": "app" },
+  "bin": { "nefas": "dist/nefas.js" },
+  "files": ["dist", "LICENSE", "NOTICES.md", "README.md"],
+  "engines": { "node": ">=22.18" },
+  "keywords": ["ai", "local", "uncensored", "llm", "gguf", "offline", "chat"]
+}

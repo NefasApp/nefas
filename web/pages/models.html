@@ -1,0 +1,74 @@
+<!--page Models. The shelf. | The open models Nefas can run on your computer: how big each one is, how much memory it wants and what it is good at. | p-models-->
+<main>
+<section class="phead fit-35">
+  <div class="wrap">
+    <h1><span class="l"><span>The shelf.</span></span></h1>
+    <p class="lead">Nefas runs open models whose refusals were taken out. Each one is a file on your computer. Taller ones answer better and want more memory. Nefas suggests the one that fits, and you can swap any time.</p>
+    <div class="shelf-wrap">
+      <div class="shelf" role="tablist" aria-label="Models">
+        <button class="slab fit-36"><b>{{model:qwen3.5-2b:name}}</b><span>{{model:qwen3.5-2b:size}}</span></button>
+        <button class="slab fit-37"><b>{{model:qwen3.5-4b:name}}</b><span>{{model:qwen3.5-4b:size}}</span></button>
+        <button class="slab fit-38"><b>{{model:gemma-4-e4b:name}}</b><span>{{model:gemma-4-e4b:size}}</span></button>
+        <button class="slab on fit-39"><b>{{model:qwen3.5-9b:name}}</b><span>{{model:qwen3.5-9b:size}}</span></button>
+        <button class="slab fit-40"><b>{{model:gemma-4-12b:name}}</b><span>{{model:gemma-4-12b:size}}</span></button>
+        <button class="slab fit-41"><b>{{model:gemma-4-26b:name}}</b><span>{{model:gemma-4-26b:size}}</span></button>
+        <button class="slab fit-42"><b>{{model:qwen3.8-27b:name}}</b><span>{{model:qwen3.8-27b:size}}</span></button>
+        <button class="slab fit-43"><b>{{model:qwen3.6-35b:name}}</b><span>{{model:qwen3.6-35b:size}}</span></button>
+        <button class="slab fit-44"><b>FLUX.2 klein</b><span>5.2 GB</span></button>
+        <button class="slab fit-45"><b>Voice</b><span>0.3 GB</span></button>
+      </div>
+      <div class="shelf-info">
+        <div><h3>{{model:qwen3.5-2b:name}}</h3><dl><dt>Download</dt><dd>{{model:qwen3.5-2b:size}}</dd><dt>Memory</dt><dd>{{model:qwen3.5-2b:memory}}</dd><dt>Speed</dt><dd>Quick on almost any computer</dd></dl><p><b>Good at</b> quick questions, short texts and sorting files. <b>Less good at</b> facts, long texts and anything with many steps.</p></div>
+        <div><h3>{{model:qwen3.5-4b:name}}</h3><dl><dt>Download</dt><dd>{{model:qwen3.5-4b:size}}</dd><dt>Memory</dt><dd>{{model:qwen3.5-4b:memory}}</dd><dt>Speed</dt><dd>Quick on an ordinary laptop</dd></dl><p><b>Good at</b> everyday questions on a computer with little memory. <b>Less good at</b> long documents and hard problems.</p></div>
+        <div><h3>{{model:gemma-4-e4b:name}}</h3><dl><dt>Download</dt><dd>{{model:gemma-4-e4b:size}}</dd><dt>Memory</dt><dd>{{model:gemma-4-e4b:memory}}</dd><dt>Speed</dt><dd>Steady on a laptop</dd></dl><p><b>Good at</b> conversation, characters and voice. It sounds warm. <b>Less good at</b> careful reasoning.</p></div>
+        <div class="on"><h3>{{model:qwen3.5-9b:name}}</h3><dl><dt>Download</dt><dd>{{model:qwen3.5-9b:size}}</dd><dt>Memory</dt><dd>{{model:qwen3.5-9b:memory}}</dd><dt>Speed</dt><dd>Steady on a laptop</dd></dl><p><b>Good at</b> everyday work: honest feedback, letters, plans, reading your files. The one most people should start with. <b>Less good at</b> very long texts.</p></div>
+        <div><h3>{{model:gemma-4-12b:name}}</h3><dl><dt>Download</dt><dd>{{model:gemma-4-12b:size}}</dd><dt>Memory</dt><dd>{{model:gemma-4-12b:memory}}</dd><dt>Speed</dt><dd>Slower, better writing</dd></dl><p><b>Good at</b> long texts, stories that hold together, editing. <b>Less good at</b> speed on a small laptop.</p></div>
+        <div><h3>{{model:gemma-4-26b:name}}</h3><dl><dt>Download</dt><dd>{{model:gemma-4-26b:size}}</dd><dt>Memory</dt><dd>{{model:gemma-4-26b:memory}}</dd><dt>Speed</dt><dd>Quick for its size</dd></dl><p><b>Good at</b> long documents and careful answers. Only a part of it works on each word, so it is quicker than it looks. <b>Less good at</b> small computers. It needs its full size in memory.</p></div>
+        <div><h3>{{model:qwen3.8-27b:name}}</h3><dl><dt>Download</dt><dd>{{model:qwen3.8-27b:size}}</dd><dt>Memory</dt><dd>{{model:qwen3.8-27b:memory}}</dd><dt>Speed</dt><dd>Wants a graphics card</dd></dl><p><b>Good at</b> thinking a hard problem through, step by step. <b>Less good at</b> speed without a graphics card.</p></div>
+        <div><h3>{{model:qwen3.6-35b:name}}</h3><dl><dt>Download</dt><dd>{{model:qwen3.6-35b:size}}</dd><dt>Memory</dt><dd>{{model:qwen3.6-35b:memory}}</dd><dt>Speed</dt><dd>Quick for its size</dd></dl><p><b>Good at</b> the hardest writing and reasoning on this shelf. <b>Less good at</b> anything, if the computer is too small for it.</p></div>
+        <div><h3>FLUX.2 klein 4B</h3><dl><dt>Download</dt><dd>5.2 GB</dd><dt>Memory</dt><dd>16 GB</dd><dt>Speed</dt><dd>Wants a graphics card</dd></dl><p><b>Makes pictures</b> from your words, on your own computer. Used by the Pictures room. It does not chat. There is no ready engine for it on Macs with an Intel processor, or on Windows and Linux with an ARM one.</p></div>
+        <div><h3>Voice</h3><dl><dt>Download</dt><dd>0.3 GB</dd><dt>Memory</dt><dd>8 GB</dd><dt>Speed</dt><dd>Quick on any computer</dd></dl><p><b>Listens and speaks.</b> Moonshine writes down what you say in English, Supertonic 3 speaks the answer with one of ten voices. For 24 more European languages there is Parakeet, 0.7 GB more.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sect grey">
+  <div class="wrap">
+    <h2 class="rise">Side by side.</h2>
+    <table class="tbl rise fit-46">
+      <thead><tr><th>Model</th><th>Download</th><th>Memory</th><th>Good at</th><th class="hide-s">Used in</th></tr></thead>
+      <tbody>
+        <tr><td>{{model:qwen3.5-2b:name}}</td><td>{{model:qwen3.5-2b:size}}</td><td>{{model:qwen3.5-2b:memory}}</td><td class="dim">Quick questions and small jobs</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>{{model:qwen3.5-4b:name}}</td><td>{{model:qwen3.5-4b:size}}</td><td>{{model:qwen3.5-4b:memory}}</td><td class="dim">Everyday questions with little memory</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>{{model:gemma-4-e4b:name}}</td><td>{{model:gemma-4-e4b:size}}</td><td>{{model:gemma-4-e4b:memory}}</td><td class="dim">Conversation, characters, voice</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>{{model:qwen3.5-9b:name}}</td><td>{{model:qwen3.5-9b:size}}</td><td>{{model:qwen3.5-9b:memory}}</td><td class="dim">Everyday work, the usual choice</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>{{model:gemma-4-12b:name}}</td><td>{{model:gemma-4-12b:size}}</td><td>{{model:gemma-4-12b:memory}}</td><td class="dim">Long texts and stories</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>{{model:gemma-4-26b:name}}</td><td>{{model:gemma-4-26b:size}}</td><td>{{model:gemma-4-26b:memory}}</td><td class="dim">Long documents, careful answers</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>{{model:qwen3.8-27b:name}}</td><td>{{model:qwen3.8-27b:size}}</td><td>{{model:qwen3.8-27b:memory}}</td><td class="dim">Hard problems, step by step</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>{{model:qwen3.6-35b:name}}</td><td>{{model:qwen3.6-35b:size}}</td><td>{{model:qwen3.6-35b:memory}}</td><td class="dim">The biggest on the shelf</td><td class="dim hide-s">Ask, Files, Characters, Tasks</td></tr>
+        <tr><td>FLUX.2 klein 4B</td><td>5.2 GB</td><td>16 GB</td><td class="dim">Making pictures</td><td class="dim hide-s">Pictures</td></tr>
+        <tr><td>Voice</td><td>0.3 GB</td><td>8 GB</td><td class="dim">Listening and speaking</td><td class="dim hide-s">Voice</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sect">
+  <div class="wrap spec">
+    <div>
+      <h2 class="rise">How Nefas picks for you.</h2>
+      <p class="lead rise fit-1">You do not have to know any of this. When Nefas starts it looks at your computer and suggests one model. You can always choose another.</p>
+    </div>
+    <ul class="lines rise fit-4">
+      <li><b>It looks</b><span>At memory, free space and whether there is a graphics card.</span></li>
+      <li><b>It suggests</b><span>The biggest model that will still feel quick on this computer.</span></li>
+      <li><b>It says the size</b><span>Before the download starts, every time.</span></li>
+      <li><b>You swap</b><span>Keep several models and change in the middle of a chat.</span></li>
+      <li><b>You remove</b><span>A model is one file. Remove it in Settings and the space is back.</span></li>
+      <li><b>Your own</b><span>Any GGUF file works, from your disk or from Hugging Face.</span></li>
+      <li><b>Open models</b><span>All eight are under the Apache-2.0 licence, and each download is checked byte by byte. <a class="ulink" href="/docs/models">Who made them</a></span></li>
+    </ul>
+  </div>
+</section>
+</main>

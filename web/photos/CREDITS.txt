@@ -1,0 +1,5 @@
+The photos of nefas.app. Each has a day file for the light theme and a night file for the dark one.
+To change one, put a new file with the same name here and run: npm run build:web
+
+hero, post, second    made with an AI picture tool for Nefas, enlarged
+picture               made by Nefas itself on an Intel Mac, FLUX.2 klein 4B, 768 by 768, seed 7, 19 minutes on the processor

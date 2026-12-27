@@ -1,0 +1,58 @@
+[
+  {
+    "id": "qwen3.5-2b", "name": "Qwen 3.5 2B", "maker": "Qwen, opened up by HauhauCS", "says": "The smallest. Quick on almost any computer, fine for short questions and rewriting.",
+    "repo": "HauhauCS/Qwen3.5-2B-Uncensored-HauhauCS-Aggressive", "revision": "2bcf35c1ebf62c837c12c1aa90b578ff4717e831",
+    "file": "Qwen3.5-2B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf", "bytes": 1270808032, "sha256": "be3ccca13a9d1bc8b67165ea80bd103cd6151a37ad131183cc7ca388f78d9517",
+    "eyes": { "file": "mmproj-Qwen3.5-2B-Uncensored-HauhauCS-Aggressive-f16.gguf", "bytes": 668226688, "sha256": "a86ac75fbd9a11d1883c688969d88a11d3d24a729cc7e181833fd2e1b3865c9d" },
+    "licence": "Apache-2.0", "memoryGB": 8, "touchGB": 1.27, "rank": 1, "longest": 262144, "warmth": 0.7, "topP": 0.8, "topK": 20
+  },
+  {
+    "id": "qwen3.5-4b", "name": "Qwen 3.5 4B", "maker": "Qwen, opened up by HauhauCS", "says": "The everyday one for ordinary laptops. Writes well and stays quick without a graphics card.",
+    "repo": "HauhauCS/Qwen3.5-4B-Uncensored-HauhauCS-Aggressive", "revision": "c09cdbcdb1fefad6d335809d445621b5f5ba0c6e",
+    "file": "Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf", "bytes": 2707513696, "sha256": "79e28ecacf84e75b6056cf4059636d435aa9eb67795780f7b7dbc7d32a962741",
+    "eyes": { "file": "mmproj-Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-BF16.gguf", "bytes": 675568768, "sha256": "a1e32e86ea99aa7a56f3dcfe7e63c1d0be9439d31fd07087099f15bc0fda0f22" },
+    "licence": "Apache-2.0", "memoryGB": 8, "touchGB": 2.71, "rank": 2, "longest": 262144, "warmth": 0.7, "topP": 0.8, "topK": 20
+  },
+  {
+    "id": "gemma-4-e4b", "name": "Gemma 4 E4B", "maker": "Google, opened up by llmfan46", "says": "Warm and natural in conversation. A good voice for characters and for reading aloud.",
+    "repo": "llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF", "revision": "93619707525a1c3d95ca011b4058ac0907043be5",
+    "file": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf", "bytes": 5335289696, "sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+    "eyes": { "file": "gemma-4-E4B-it-mmproj-BF16.gguf", "bytes": 991552000, "sha256": "ffa64aebf7144bbadd5a1e143b77794d88e76a81cc0168d91de0770eb49e88e0" },
+    "licence": "Apache-2.0", "memoryGB": 16, "touchGB": 3.0, "rank": 3, "longest": 131072, "warmth": 1.0, "topP": 0.95, "topK": 64
+  },
+  {
+    "id": "qwen3.5-9b", "name": "Qwen 3.5 9B", "maker": "Qwen, opened up by HauhauCS", "says": "The best balance for 16 GB. Thinks problems through and follows long instructions.",
+    "repo": "HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive", "revision": "0a41c68809d375475f954be12ba7c40efa56c2a9",
+    "file": "Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf", "bytes": 5627044224, "sha256": "2ca636d9e81d3d23ca9b60c234fe185d30ec082eeba69ce770fdb0c76559a4f5",
+    "eyes": { "file": "mmproj-Qwen3.5-9B-Uncensored-HauhauCS-Aggressive-BF16.gguf", "bytes": 921704448, "sha256": "05f662501f8bd45607b079723a3e238a4e888fd085a10a53f4057a0e250f6934" },
+    "licence": "Apache-2.0", "memoryGB": 16, "touchGB": 5.63, "rank": 4, "longest": 262144, "warmth": 0.7, "topP": 0.8, "topK": 20
+  },
+  {
+    "id": "gemma-4-12b", "name": "Gemma 4 12B", "maker": "Google, opened up by culturerevolt", "says": "Strong writer with a wide vocabulary. For longer texts, stories and careful editing.",
+    "repo": "culturerevolt/gemma-4-12b-heretic-abliterated-GGUF", "revision": "ca1e60be3a69f79a699ff85c9c3f97a1614e5617",
+    "file": "gemma-4-12b-heretic-Q4_K_M.gguf", "bytes": 7381382496, "sha256": "6c4067ea0210d2367b2dbdd460d2dd86032a9b6e8dcbe03b83a3ea0a0a16dbee",
+    "eyes": { "file": "gemma-4-12b-heretic-mmproj-f16.gguf", "bytes": 175115840, "sha256": "2e269f906eb15169ee9ce880ea649bd6d42d4964c21f8ede10d0d0efc738bcbb" },
+    "licence": "Apache-2.0", "memoryGB": 24, "touchGB": 7.38, "rank": 5, "longest": 262144, "warmth": 1.0, "topP": 0.95, "topK": 64
+  },
+  {
+    "id": "gemma-4-26b", "name": "Gemma 4 26B", "maker": "Google, opened up by coder3101, packed by SC117", "says": "Big, but only a part of it works at a time, so it answers faster than its size suggests.",
+    "repo": "SC117/gemma-4-26B-A4B-it-qat-heretic-GGUF", "revision": "a03ad3c125e013790dd6b36d3e2ec7ba975d5d25",
+    "file": "gemma-4-26B-A4B-it-qat-heretic-UD-Q4_K_XL.gguf", "bytes": 14249047328, "sha256": "e2074ea91813df681fae35ca6b379f72ecc26ae02badcdd5ba55bee73471361c",
+    "eyes": { "file": "mmproj-gemma-4-26B-A4B-it-qat-heretic-F16.gguf", "bytes": 1193058784, "sha256": "d00f211a7d4f7fb19bd9b75d8e9342eccffb5920b08fd9562167560fdfcc5dd1" },
+    "licence": "Apache-2.0", "memoryGB": 32, "touchGB": 2.2, "rank": 6, "longest": 262144, "warmth": 1.0, "topP": 0.95, "topK": 64
+  },
+  {
+    "id": "qwen3.8-27b", "name": "Qwen 3.8 27B", "maker": "Qwen, opened up by huihui-ai", "says": "The strongest thinker on the list. Wants a graphics card with 24 GB, or a lot of patience.",
+    "repo": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF", "revision": "c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
+    "file": "Huihui-Qwen3.8-27B-abliterated-Q4_K.gguf", "bytes": 16810714400, "sha256": "6c2c13cef89238c3604d756b07b3ef5fafebbd61095feb8553ff449c95e4c1c6",
+    "eyes": { "file": "mmproj-model-bf16.gguf", "bytes": 931145888, "sha256": "c9a09064683620bea3d3bfed5d4462e1a97a7d2fff7e5045d6862a0a85eeb5b5" },
+    "licence": "Apache-2.0", "memoryGB": 32, "touchGB": 16.81, "rank": 8, "longest": 262144, "warmth": 0.7, "topP": 0.8, "topK": 20
+  },
+  {
+    "id": "qwen3.6-35b", "name": "Qwen 3.6 35B", "maker": "Qwen, opened up by HauhauCS", "says": "The biggest. Like the 26B, only a part works at a time. Best with 48 GB of memory.",
+    "repo": "HauhauCS/Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive", "revision": "f12a584fecbeb5f20001130d8ecd66c9327ae685",
+    "file": "Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-IQ4_NL.gguf", "bytes": 19779278976, "sha256": "b228c988c624dffe0b57235a395fa79562d4362fed545820f9b7d78908f337e6",
+    "eyes": { "file": "mmproj-Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-f16.gguf", "bytes": 899283072, "sha256": "c8e702344a81f8c226a914aa980ed6e1f604bce9374f1fed8e65c896908af414" },
+    "licence": "Apache-2.0", "memoryGB": 48, "touchGB": 1.8, "rank": 7, "longest": 262144, "warmth": 0.7, "topP": 0.8, "topK": 20
+  }
+]

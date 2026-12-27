@@ -1,0 +1,1 @@
+(function(){try{var t=localStorage.getItem("nefas-theme"),phone=/^\/phone(\/|$)/.test(location.pathname);if(t==="dark"||(phone&&(!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}})();
