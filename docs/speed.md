@@ -12,6 +12,19 @@ One computer, processor only, three threads, a laptop from 2019 with an Intel Co
 
 On the same laptop: one sentence of six and a half seconds is spoken after 1.2 seconds, and a sentence of that length is written down in about a quarter of a second.
 
+## Asking on in the same chat
+
+What a model has read once it keeps, as long as the start of the chat stays the same. So each page found in your files stays with the question it was found for. A follow-up question costs its own words, the last answer, the pages that are new, and the one page that fits best, which is shown again right beside the question.
+
+Two chats about three papers, 12 follow-up questions, Qwen 3.5 2B on the laptop above:
+
+| For each follow-up question | Read again |
+|---|---|
+| Every page at the start of the chat, as it was | 1,267 pieces |
+| Every page at its question, as it is now | 391 pieces |
+
+When a chat gets longer than the model can hold, the oldest questions give up their pages first, four at a time.
+
 ## Measured by others
 
 These numbers come from the public scoreboards of llama.cpp, the engine Nefas uses. All of them were made with the same model, Llama 2 7B in Q4_0, a file of 3.8 GB. That is between Qwen 3.5 4B (2.7 GB) and Qwen 3.5 9B (5.6 GB) on our shelf.

@@ -5,7 +5,9 @@ import { tell } from "../base/events.ts";
 
 export interface Source { n: number; kind: "file" | "web"; title: string; where: string; page?: number; piece?: number; paper?: number; text: string;
   /** The words that were typed into the web search. */
-  asked?: string }
+  asked?: string;
+  /** It was found for an earlier question of this chat, and this answer names it. */
+  again?: true }
 export interface ChatLine {
   id: string; chat: string; above: string | null; role: "user" | "assistant"; text: string; thought: string | null; model: string | null;
   sources: Source[] | null; images: string[] | null; state: "done" | "writing" | "stopped" | "failed" | "long" | "looped"; pair: string | null; pace: number | null; made: number;

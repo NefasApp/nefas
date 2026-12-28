@@ -73,7 +73,7 @@ const place = (s: Source) => (s.kind === "file" ? `${s.title.split("/").at(-1)}$
 const site = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 
 function Used({ l, open }: { l: ChatLine; open: (s: Source) => void }) {
-  const list = l.sources ?? [], cited = new Set([...l.text.matchAll(/\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]/g)].flatMap((m) => m[1].split(",").map(Number)));
+  const list = l.sources ?? [], cited = new Set([...l.text.matchAll(/\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\]/g)].flatMap((m) => m[1].split(",").map(Number)));
   const [all, setAll] = useState(false), used = list.filter((s) => cited.has(s.n)), shown = all || !used.length ? list : used, web = list.find((s) => s.kind === "web"), asked = list.find((s) => s.asked)?.asked;
   const seen = new Set<string>(), one = shown.filter((s) => { const k = place(s) + s.where; if (seen.has(k)) return false; seen.add(k); return true; });
   if (!list.length) return null;

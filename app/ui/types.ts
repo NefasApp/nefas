@@ -16,7 +16,7 @@ export interface House {
   /** Only told to a phone, which has no doors of its own to these. */
   shelves?: { id: string; name: string; files: number }[]; characters?: Pick<Character, "id" | "name" | "line" | "voice" | "opening">[];
 }
-export interface Source { n: number; kind: "file" | "web"; title: string; where: string; page?: number; piece?: number; paper?: number; text: string; asked?: string }
+export interface Source { n: number; kind: "file" | "web"; title: string; where: string; page?: number; piece?: number; paper?: number; text: string; asked?: string; again?: true }
 export interface ChatLine { id: string; chat: string; above: string | null; role: "user" | "assistant"; text: string; thought: string | null; model: string | null; sources: Source[] | null; images: string[] | null; state: "done" | "writing" | "stopped" | "failed" | "long" | "looped"; pair: string | null; pace: number | null; made: number; turn?: { at: number; of: string[] } }
 export interface Chat { id: string; title: string; drawer: string | null; character: string | null; shelf: string | null; words: string; tip: string | null; from_phone: number; made: number; changed: number; last?: string }
 export interface Drawer { id: string; name: string }

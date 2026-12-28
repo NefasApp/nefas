@@ -101,7 +101,7 @@ function one(n: Node, ctx: Ctx): ComponentChildren {
 /** [2] in an answer opens the place it came from. */
 function cited(s: string, ctx: Ctx): ComponentChildren {
   if (!ctx.sources?.length || !s.includes("[")) return s;
-  return s.split(/(\[\d{1,2}(?:\s*,\s*\d{1,2})*\])/g).map((p, i) => {
+  return s.split(/(\[\d{1,3}(?:\s*,\s*\d{1,3})*\])/g).map((p, i) => {
     if (i % 2 === 0) return p;
     const found = p.match(/\d+/g)!.map((d) => ctx.sources!.find((x) => x.n === Number(d))).filter((x): x is Source => !!x);
     return found.length ? found.map((x) => <button type="button" class="cite" key={`${i}-${x.n}`} title={`${x.title}${x.page ? `, page ${x.page}` : ""}`} onClick={() => ctx.onSource?.(x)}>{x.n}</button>) : p;

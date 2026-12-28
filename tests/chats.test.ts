@@ -7,6 +7,7 @@ import * as C from "../app/src/rooms/chats.ts";
 import { looping, mood, inLine, rest, wake } from "../app/src/brain/runner.ts";
 import { setPref } from "../app/src/base/prefs.ts";
 import { addShelf } from "../app/src/rooms/files/shelves.ts";
+import { laidOut, namedAgain, numbered } from "../app/src/rooms/pieces.ts";
 import { characters, memories, newCharacter } from "../app/src/rooms/characters.ts";
 
 export async function talk(chat: string, a: Ask): Promise<Beat[]> {
@@ -180,6 +181,32 @@ test("a chat with a folder shows where the answer came from", async () => {
   const b = await talk(c.id, { text: "What is the policy number of the insurance?" });
   assert.equal(said(b), "The number is 0471 [1].");
   assert.equal(C.thread(c.id).at(-1)!.sources?.[0].title, "insurance.txt");
+});
+
+test("a page that was read once is not read again: the start of a chat stays word for word", async () => {
+  script([{ when: "0471", where: "system", say: "It is 0471 [1]." }, { when: ".", say: "not found" }]);
+  const s = await addShelf(folder("papers2", { "insurance.txt": "Household insurance. The policy number is 0471. It ends in June.", "oven.txt": "Oven manual. Clean the oven with soda." }));
+  const c = C.newChat({ shelf: s.id });
+  for (const text of ["What is the policy number of the household insurance?", "When does the household insurance end?", "How do I clean the oven?"]) assert.equal(said(await talk(c.id, { text })), "It is 0471 [1].");
+  const l = C.thread(c.id), of = (n: number) => { const x = laidOut(l.slice(0, n * 2), l[n * 2].text, l[n * 2 + 1].sources ?? [], true); return [JSON.stringify(x.base), ...x.texts, x.last]; };
+  const one = of(0), two = of(1), three = of(2);
+  assert.deepEqual(two.slice(0, one.length), one); assert.deepEqual(three.slice(0, two.length), two);
+  assert.match(two.at(-1)!, /^The piece that is closest to this, once more:.*It ends in June\.\n"""\n\nWhen does the household insurance end\?$/s);
+  assert.equal(two.at(-1)!.includes("soda"), false, "only the closest page stands there again");
+  assert.equal(laidOut(l.slice(0, 4), l[4].text, l[5].sources ?? [], true, 4).texts.join("\n").includes("0471. It ends"), false, "a long chat can leave the old pages out");
+});
+
+test("pieces keep their number, new ones go on counting, and one named again can still be opened", () => {
+  const src = (n: number, text: string) => ({ n, kind: "file" as const, title: "a.pdf", where: "", page: 1, text });
+  const l = (role: "user" | "assistant", text: string, sources: ReturnType<typeof src>[] | null = null) => ({ role, text, sources }) as unknown as C.ChatLine;
+  const before = [l("user", "q"), l("assistant", "a [1]", [src(1, "one"), src(2, "two")])];
+  assert.deepEqual(numbered(before, [src(1, "three"), src(2, "one"), src(3, "three")]).map((s) => [s.n, s.text]), [[3, "three"], [1, "one"]]);
+  assert.deepEqual(namedAgain("yes [2], [3] and [9]", [src(3, "three")], before).map((s) => [s.n, s.text, s.again]), [[2, "two", true]]);
+  // a chat from an older version, where every answer began at 1
+  const old = [...before, l("user", "q2"), l("assistant", "b [1]", [src(1, "other")])];
+  assert.deepEqual(numbered(old, [src(1, "one"), src(2, "two")]).map((s) => s.n), [3, 2]);
+  const none = laidOut([l("user", "q"), l("assistant", "a", [src(1, "one")]), l("user", "q2"), l("assistant", "none")], "q3", [src(1, "one")], true);
+  assert.deepEqual(none.base.map((x) => x.text), ["one"]); assert.match(none.texts[2], /^\(Nothing in the person's files.*\n\nq2$/s); assert.match(none.last, /once more:\n\n\[1\] a\.pdf, page 1\n"""\none\n"""\n\nq3$/);
 });
 
 test("resting really ends the engine", async () => {
