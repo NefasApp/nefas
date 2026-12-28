@@ -169,7 +169,7 @@ Nefas speaks the common chat completions shape, so a tool that lets you set a ba
 ```sh
 curl http://localhost:4747/v1/chat/completions \
   -H "Authorization: Bearer $(npx nefas token)" -H "Content-Type: application/json" \
-  -d '{"messages": [{"role": "user", "content": "Is my business plan bad? Be honest."}]}'
+  -d '{"messages": [{"role": "user", "content": "Is my dating profile bad? Be honest."}]}'
 ```
 
 The SDK has no dependencies and finds the address and the token of the running Nefas by itself.

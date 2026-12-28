@@ -28,7 +28,7 @@ The address speaks the common chat completions shape. Tools that let you set a "
 curl -s http://localhost:4747/v1/chat/completions \
   -H "Authorization: Bearer $NEFAS_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"messages": [{"role": "user", "content": "Is my business plan bad? Be honest."}]}'
+  -d '{"messages": [{"role": "user", "content": "Is my dating profile bad? Be honest."}]}'
 ```
 
 Leave `model` out and Nefas uses the one you picked. With a name you choose another one that is on this computer.

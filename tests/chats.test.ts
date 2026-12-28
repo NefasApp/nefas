@@ -22,15 +22,15 @@ let one = "", two = "";
 before(async () => { one = (await addFromDisk(pretendModel("one.gguf"))).id; two = (await addFromDisk(pretendModel("two.gguf"))).id; setPref("model", one); });
 
 test("a question is answered piece by piece and kept", async () => {
-  script([{ when: "business plan", say: "Honestly, the price is the weak part." }]);
+  script([{ when: "dating profile", say: "Honestly, the photos are the weak part." }]);
   const c = C.newChat();
-  const b = await talk(c.id, { text: "Is my business plan bad? Tell me the truth." });
-  assert.equal(said(b), "Honestly, the price is the weak part.");
+  const b = await talk(c.id, { text: "Is my dating profile bad? Tell me the truth." });
+  assert.equal(said(b), "Honestly, the photos are the weak part.");
   assert.ok(b.filter((x) => x.k === "text").length > 2);
   const t = C.thread(c.id);
   assert.deepEqual(t.map((l) => [l.role, l.state]), [["user", "done"], ["assistant", "done"]]);
   assert.equal(t[1].pace, 20);
-  assert.equal(C.chat(c.id).title, "Is my business plan bad?");
+  assert.equal(C.chat(c.id).title, "Is my dating profile bad?");
 });
 
 test("stop keeps what was written so far", async () => {

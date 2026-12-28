@@ -35,10 +35,10 @@
       <div class="win" data-play="type">
         <div class="win-bar"><span class="sq"></span><span class="sq"></span><b>Nefas</b><span>localhost:4747</span><span class="sp"></span><span class="chip"><i></i>{{model:qwen3.5-9b:name}}</span></div>
         <div class="msgs">
-          <div class="said you">Here is my business plan. Is it bad? Be honest.</div>
-          <div class="said it" data-type>Parts of it, yes. You count on 40 customers in the first month and the plan never says how they find you. Your price covers materials but not your own hours. The idea itself is fine. Fix those two numbers before you spend anything.</div>
-          <div class="said you">So should I quit my job for it?</div>
-          <div class="said it" data-type>Not yet. Sell it to ten people on weekends first.</div>
+          <div class="said you">Here is my dating profile. Is it bad? Be honest.</div>
+          <div class="said it" data-type>Parts of it, yes. You wear sunglasses in every photo, so nobody knows what you look like. "I love to travel" could be written by anyone. The line about burning soup is funny and sounds like you. Open with that and cut the rest.</div>
+          <div class="said you">Should I say that I am divorced?</div>
+          <div class="said it" data-type>Yes, in one short line. Hiding it costs you more.</div>
         </div>
         <div class="ask-bar"><span>Ask anything</span><span class="sp"></span><span class="chip hot"><i></i>Internet not in use</span><span class="go"><svg width="14" height="12" viewBox="0 0 18 14" fill="none"><path d="M0 7h15M10 1.5 15.5 7 10 12.5" stroke="currentColor" stroke-width="2.2"/></svg></span></div>
       </div>
@@ -323,7 +323,7 @@ Leave this window open while you use it.
 <pre class="on" data-code="sh">curl -s http://localhost:4747/v1/chat/completions \
   -H "Authorization: Bearer $NEFAS_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"messages": [{"role": "user", "content": "Is my business plan bad? Be honest."}]}'</pre>
+  -d '{"messages": [{"role": "user", "content": "Is my dating profile bad? Be honest."}]}'</pre>
 <pre data-code="js">import { Nefas } from "nefas-sdk"
 
 const nefas = new Nefas()

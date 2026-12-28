@@ -489,6 +489,8 @@ html[data-theme="dark"] .close .panes i:nth-child(3){background:var(--sun)}
 
 /* phone */
 @media (max-width:720px){
+  .ask-bar{gap:5px;padding:0 10px;font-size:14px}.ask-bar .chip{padding-left:8px;padding-right:8px}
+  @media (max-width:380px){.ask-bar{font-size:13px}.ask-bar .chip{font-size:11.5px;padding-left:6px;padding-right:6px}}
   :root{--pad:22px}
   body{font-size:17px}
   .head{height:72px}

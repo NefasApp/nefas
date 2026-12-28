@@ -44,7 +44,7 @@ export function ChatList({ at, shut }: { at: string | null; shut?: () => void })
   </nav>;
 }
 
-const FIRST = ["Here is my business plan. Is it bad? Be honest.", "Write my villain's first line. He should be really cruel.", "My landlord sent a new contract. Tell me what is wrong with it.", "Should I quit my job?"];
+const FIRST = ["Here is my dating profile. Is it bad? Be honest.", "Write my villain's first line. He should be really cruel.", "My landlord sent a new contract. Tell me what is wrong with it.", "Should I quit my job?"];
 
 export function Ask({ id }: { id: string | null }) {
   const s = useShared(), h = s.house!, [start, setStart] = useState<Start>({}), [second, setSecond] = useState(""), [src, setSrc] = useState<Source | null>(null), [list, setList] = useState(false), [about, setAbout] = useState(false);
