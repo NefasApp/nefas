@@ -42,7 +42,7 @@ export const header = (m: Meta, l: Links) => `<header class="head${m.name === "i
     <a class="ico" href="${l.github}" aria-label="GitHub">${GITHUB}</a>
     <a class="ico" href="${l.x}" aria-label="X">${X}</a>
     <button class="theme" id="theme" aria-label="Change between light and dark">${MOON}${SUN}</button>
-    <a class="buy" href="/token">Buy $NEFAS</a>
+    <a class="buy" href="${l.buy ?? "/token"}">Buy $NEFAS</a>
     <details class="burger" id="burger"><summary aria-label="Menu"><i></i><i></i></summary><nav aria-label="Menu">${MENU.map(([h, t]) => `<a href="/${h}"${m.name === h || (h === "docs" && m.name.startsWith("docs")) ? ' class="cur"' : ""}>${t}</a>`).join("")}</nav></details>
   </div>
 </header>
