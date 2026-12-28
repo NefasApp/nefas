@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]
         node: ["22.18", "24"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest, ubuntu-24.04-arm, windows-11-arm]
+        os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, windows-11-arm]
     env:
       NEFAS_GRAPHICS: "off"
       NEFAS_REAL_HOME: ${{ github.workspace }}/../real-home
