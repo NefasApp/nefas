@@ -13,6 +13,16 @@
     doc.setAttribute('data-theme',n);try{localStorage.setItem('nefas-theme',n)}catch(e){}
   });
 
+  /* the menu on a phone: a press outside, Escape or a link closes it, and the page behind stands still */
+  (function(){
+    var menu=$('#burger'); if(!menu)return;
+    menu.addEventListener('toggle',function(){doc.classList.toggle('burger-open',menu.open)});
+    document.addEventListener('click',function(e){if(menu.open&&(!menu.contains(e.target)||e.target.closest('nav a')))menu.open=false});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menu.open){menu.open=false;$('summary',menu).focus()}});
+    addEventListener('resize',function(){if(menu.open&&innerWidth>1100)menu.open=false});
+    addEventListener('pageshow',function(){menu.open=false});
+  })();
+
   /* words that appear one after another */
   function prep(el){
     if(el._w)return; var out=[];

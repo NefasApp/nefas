@@ -61,14 +61,25 @@ section{position:relative;transition:background-color .6s ease,color .6s ease}
 .nav a.cur::after{transform:scaleX(1)}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;font-size:25px;letter-spacing:-.02em}
 #logo{display:block;width:38px;height:36px;background:currentColor;clip-path:polygon(0% 98.2%,0% 12.8%,0.3% 9.8%,1.3% 7.3%,2.8% 5.1%,4.7% 3.3%,7.1% 1.9%,9.7% 0.8%,12.6% 0.2%,15.6% 0%,18.8% 0.2%,21.5% 0.7%,24% 1.6%,26.1% 2.6%,27.8% 3.7%,29.3% 4.8%,30.5% 6%,31.3% 7%,74.4% 61.7%,74.4% 0.4%,100% 0.4%,100% 87%,99.7% 89.9%,98.7% 92.5%,97.3% 94.7%,95.3% 96.6%,93% 98.1%,90.4% 99.1%,87.5% 99.8%,84.5% 100%,81.3% 99.8%,78.5% 99.3%,76% 98.6%,73.9% 97.7%,72% 96.6%,70.5% 95.5%,69.3% 94.5%,68.4% 93.5%,25.7% 39.8%,25.7% 98.2%)}
-.nav{display:flex;gap:34px;font-size:16.5px;font-weight:500}
+.nav{display:flex;gap:34px;margin:0 auto 0 52px;font-size:16.5px;font-weight:500}
 .nav a{position:relative;padding:8px 0}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
 .nav a:hover::after{transform:scaleX(1)}
 .tools{display:flex;align-items:center;gap:6px}
+.burger{display:none}
+.burger summary{list-style:none;display:grid;place-content:center;gap:8px;width:44px;height:44px;cursor:pointer}
+.burger summary::-webkit-details-marker{display:none}
+.burger summary i{display:block;width:24px;height:2.5px;background:currentColor;transition:transform .3s var(--ease)}
+.burger[open] summary i:first-child{transform:translateY(5.25px) rotate(45deg)}
+.burger[open] summary i:last-child{transform:translateY(-5.25px) rotate(-45deg)}
+.burger nav{position:absolute;left:0;right:0;top:100%;height:calc(100vh - 92px);height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain;padding:6px var(--pad) 40px;background:var(--ground);color:var(--ink);font-family:var(--display);font-weight:700;font-size:30px;letter-spacing:-.018em;line-height:1.1}
+.burger nav a{display:block;padding:15px 0;border-bottom:1px solid var(--line)}
+.burger nav a.cur{box-shadow:inset 0 -4px 0 var(--sun)}
+.burger-open,.burger-open body{overflow:hidden}
+.head:has(.burger[open]){background:var(--ground);color:var(--ink)}
 .ico{display:grid;place-items:center;width:42px;height:42px;transition:transform .35s var(--ease),opacity .3s}
 .ico:hover{transform:translateY(-2px)}
-.buy{display:inline-flex;align-items:center;height:42px;padding:0 18px;margin:0 0 0 12px;background:var(--hot);color:var(--hot-ink);font-family:var(--display);font-weight:700;font-size:16px;transition:transform .35s var(--ease)}
+.buy{display:inline-flex;flex:none;white-space:nowrap;align-items:center;height:42px;padding:0 18px;margin:0 0 0 12px;background:var(--hot);color:var(--hot-ink);font-family:var(--display);font-weight:700;font-size:16px;transition:transform .35s var(--ease)}
 .buy:hover{transform:translateY(-2px)}
 .theme{width:42px;height:42px;display:grid;place-items:center;transition:transform .35s var(--ease)}
 .theme:hover{transform:translateY(-2px) rotate(12deg)}
@@ -474,6 +485,7 @@ html[data-theme="dark"] .close .panes i:nth-child(3){background:var(--sun)}
 @media (max-width:1100px){
   :root{--pad:44px}
   .nav{display:none}
+  .burger{display:block;margin-right:-10px}
   .what .wrap,.rooms .wrap,.build .wrap,.token .wrap,.faq .wrap{grid-template-columns:1fr;gap:56px}
   .need .top{grid-template-columns:1fr;gap:26px}
   .phone .grid{grid-template-columns:1fr}
@@ -494,6 +506,9 @@ html[data-theme="dark"] .close .panes i:nth-child(3){background:var(--sun)}
   :root{--pad:22px}
   body{font-size:17px}
   .head{height:72px}
+  .burger{margin:0 -11px 0 3px}
+  .burger nav{height:calc(100vh - 72px);height:calc(100dvh - 72px);font-size:27px}
+  .burger nav a{padding:13px 0}
   .brand{font-size:22px;gap:9px}
   #logo{width:34px;height:32.3px}
   .tools{gap:0}

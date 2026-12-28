@@ -32,14 +32,18 @@ export const top = (m: Meta, v: (f: string) => string) => `<!doctype html>
 <link rel="stylesheet" href="${v("site.css")}">
 </head>
 `;
+const cur = (m: Meta, h: string) => m.name === h || (h === "developers" && m.name.startsWith("docs")) ? ' class="cur"' : "";
+/** Below 1100 pixels the links stand in this menu, which opens without any script. */
+const MENU: [string, string][] = [...NAV, ["docs", "Docs"], ["token", "$NEFAS"], ["questions", "Questions"], ["updates", "Updates"]];
 export const header = (m: Meta, l: Links) => `<header class="head${m.name === "index" ? "" : " solid"}">
   <a class="brand" href="/" aria-label="Nefas, home"><span id="logo"></span></a>
-  <nav class="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="/${h}"${m.name === h || (h === "developers" && m.name.startsWith("docs")) ? ' class="cur"' : ""}>${t}</a>`).join("")}</nav>
+  <nav class="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="/${h}"${cur(m, h)}>${t}</a>`).join("")}</nav>
   <div class="tools">
     <a class="ico" href="${l.github}" aria-label="GitHub">${GITHUB}</a>
     <a class="ico" href="${l.x}" aria-label="X">${X}</a>
     <button class="theme" id="theme" aria-label="Change between light and dark">${MOON}${SUN}</button>
     <a class="buy" href="/token">Buy $NEFAS</a>
+    <details class="burger" id="burger"><summary aria-label="Menu"><i></i><i></i></summary><nav aria-label="Menu">${MENU.map(([h, t]) => `<a href="/${h}"${m.name === h || (h === "docs" && m.name.startsWith("docs")) ? ' class="cur"' : ""}>${t}</a>`).join("")}</nav></details>
   </div>
 </header>
 `;
