@@ -15,6 +15,7 @@ There are no other filters. Everything else that is legal gets an answer, withou
 ## Things to know before you rely on it
 
 - **It can be wrong and sound sure.** A model on a home computer knows less than the big ones in data centres. Check what matters: health, law, money.
+- **A marked line is a pointer, not a proof.** It is the sentence whose words are closest to the answer. If the answer misread the page, the line shows you that, but only if you read it. When the answer is in another language than the file, mostly the whole piece is marked.
 - **It does not know the news.** The model stopped learning when it was made. Web search helps, and is off until you switch it on.
 - **It is only as fast as your computer.** See [speed](speed.md).
 - **Pictures** need a Mac with an Apple chip and macOS 26, Windows, or Linux on an ordinary PC. There is no ready picture engine for Macs with an Intel processor, or for Windows and Linux on ARM.

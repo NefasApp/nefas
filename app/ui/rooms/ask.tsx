@@ -1,10 +1,10 @@
 // The study: chats on the left, the conversation in the middle, and what this chat may use on the right.
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { Button, Face, Grow, Icon, Menu, Sheet, Sure, Tool } from "../bits.tsx";
-import { attempt, freshChats, go, nameOf, now, oops, toast, useShared, useTold } from "../state.ts";
+import { attempt, freshChats, go, nameOf, now, oops, seen, toast, useShared, useTold } from "../state.ts";
 import { data, drop, get, isFar, patch, post, saveAs } from "../talk.ts";
 import type { Character, Chat, Shelf, Source } from "../types.ts";
-import { Reader } from "./reader.tsx";
+import { Reader, type From } from "./reader.tsx";
 import { Composer, Thread, useConvo, type Start } from "./talk.tsx";
 
 interface Hit { chat: string; title: string; line: string; snip: string; made: number }
@@ -47,10 +47,10 @@ export function ChatList({ at, shut }: { at: string | null; shut?: () => void })
 const FIRST = ["Here is my dating profile. Is it bad? Be honest.", "Write my villain's first line. He should be really cruel.", "My landlord sent a new contract. Tell me what is wrong with it.", "Should I quit my job?"];
 
 export function Ask({ id }: { id: string | null }) {
-  const s = useShared(), h = s.house!, [start, setStart] = useState<Start>({}), [second, setSecond] = useState(""), [src, setSrc] = useState<Source | null>(null), [list, setList] = useState(false), [about, setAbout] = useState(false);
+  const s = useShared(), h = s.house!, [start, setStart] = useState<Start>({}), [second, setSecond] = useState(""), [src, setSrc] = useState<{ s: Source; from: From } | null>(null), [list, setList] = useState(false), [about, setAbout] = useState(false);
   const v = useConvo(id, { made: (n) => go("ask", n) });
-  const [shelves, setShelves] = useState<Pick<Shelf, "id" | "name" | "files">[]>(h.shelves ?? []), [people, setPeople] = useState<Pick<Character, "id" | "name" | "line" | "opening">[]>(h.characters ?? []);
-  const fetchThem = () => { get<typeof people>("/characters").then(setPeople).catch(() => {}); if (!isFar()) get<{ shelves: Shelf[] }>("/shelves").then((r) => setShelves(r.shelves)).catch(() => {}); };
+  const [shelves, setShelves] = useState<Pick<Shelf, "id" | "name" | "files">[]>(h.shelves ?? seen.shelves), [people, setPeople] = useState<Pick<Character, "id" | "name" | "line" | "opening">[]>(h.characters ?? seen.people);
+  const fetchThem = () => { get<typeof people>("/characters").then((r) => setPeople(seen.people = r)).catch(() => {}); if (!isFar()) get<{ shelves: Shelf[] }>("/shelves").then((r) => setShelves(seen.shelves = r.shelves)).catch(() => {}); };
   useEffect(fetchThem, []);
   useTold((e) => { if (e.kind === "shelves" || e.kind === "characters") fetchThem(); });
   useEffect(() => { setSrc(null); setStart({}); setSecond(""); setAbout(false); }, [id]);
@@ -58,6 +58,8 @@ export function Ask({ id }: { id: string | null }) {
   const change = (o: Start) => { if (v.chat) patch(`/chats/${v.chat.id}`, o).then(v.fresh, oops); else setStart({ ...start, ...o }); };
   const who = people.find((p) => p.id === is.character), folder = shelves.find((x) => x.id === is.shelf);
   const empty = !id && !v.lines.length;
+  // a chat, a folder or a character that is still on its way is not named wrongly in the meantime
+  const noFolder = !folder && (is.shelf || (id && !v.chat)), nobody = !who && (is.character || (id && !v.chat));
   return <div class={`room ask${src ? " reading" : ""}`}>
     <div class={`drawer${list ? " open" : ""}`} onClick={(e) => { if (e.target === e.currentTarget) setList(false); }}><ChatList at={id} shut={() => setList(false)} /></div>
     <section class="middle">
@@ -66,15 +68,15 @@ export function Ask({ id }: { id: string | null }) {
         {empty ? <div class="blank"><i class="patch" /><h1>{who ? who.name : folder ? `Ask about ${folder.name}` : "Ask it like you would ask a blunt friend."}</h1>
           <p class="say">{who ? who.opening || who.line : folder ? "Every answer names the file it came from, and one click opens that spot." : h.models.some((m) => m.here) ? `${nameOf(h.model)} answers from ${isFar() ? "your computer at home" : "this computer"}.` : "Get a model first. Then it answers from this computer."}</p>
           {!who && !folder && <ul class="firsts">{FIRST.map((f) => <li key={f}><button type="button" onClick={() => dispatchEvent(new CustomEvent("nefas-fill", { detail: f }))}>{f}<Icon is="up" size={16} /></button></li>)}</ul>}</div>
-          : <>{who?.opening && v.lines[0]?.above === null && <article class="it"><p class="words">{who.opening}</p></article>}<Thread v={v} open={setSrc} who={who?.name} /></>}
+          : <>{who?.opening && v.lines[0]?.above === null && <article class="it"><p class="words">{who.opening}</p></article>}<Thread v={v} open={(s, from) => setSrc({ s, from })} who={who?.name} /></>}
       </div></div>
-      <div class="lane foot"><Composer v={v} slot={id ?? "new"} start={start} second={second} setSecond={setSecond} says={who ? `Say something to ${who.name}` : folder ? `Ask about ${folder.name}` : undefined} /></div>
+      <div class="lane foot"><Composer v={v} slot={id ?? "new"} start={start} second={second} setSecond={setSecond} says={who ? `Say something to ${who.name}` : nobody || noFolder ? "" : folder ? `Ask about ${folder.name}` : undefined} /></div>
     </section>
-    {src ? <Reader s={src} shut={() => setSrc(null)} />
+    {src ? <Reader s={src.s} from={src.from} shut={() => setSrc(null)} />
       : <div class={`drawer right${about ? " open" : ""}`} onClick={(e) => { if (e.target === e.currentTarget) setAbout(false); }}><aside class="about">
         <header><h4>This chat</h4><Tool class="only-phone" icon="close" says="Close" onClick={() => setAbout(false)} /></header>
-        <div class="field"><span>Talking to</span><Menu says="Talking to" class="choose" face={<>{who ? <><Face who={who} size={26} />{who.name}</> : <><i class="mark small" />Nefas</>}<Icon is="down" size={14} /></>}>{(shut) => <><button type="button" class={who ? "" : "cur"} onClick={() => { shut(); change({ character: null }); }}>Nefas</button>{people.map((p) => <button type="button" key={p.id} class={who?.id === p.id ? "cur" : ""} onClick={() => { shut(); change({ character: p.id }); }}>{p.name}<small>{p.line}</small></button>)}</>}</Menu></div>
-        <div class="field"><span>May read</span><Menu says="May read" class="choose" face={<><Icon is="folder" size={16} />{folder ? folder.name : "No files"}<Icon is="down" size={14} /></>}>{(shut) => <><button type="button" class={folder ? "" : "cur"} onClick={() => { shut(); change({ shelf: null }); }}>No files</button>{shelves.map((p) => <button type="button" key={p.id} class={folder?.id === p.id ? "cur" : ""} onClick={() => { shut(); change({ shelf: p.id }); }}>{p.name}<small>{p.files} files</small></button>)}{!isFar() && <><hr /><button type="button" onClick={() => { shut(); go("files"); }}>Add a folder in Files</button></>}</>}</Menu></div>
+        <div class="field"><span>Talking to</span><Menu says="Talking to" class="choose" face={<>{who ? <><Face who={who} size={26} />{who.name}</> : nobody ? <>&nbsp;</> : <><i class="mark small" />Nefas</>}<Icon is="down" size={14} /></>}>{(shut) => <><button type="button" class={who ? "" : "cur"} onClick={() => { shut(); change({ character: null }); }}>Nefas</button>{people.map((p) => <button type="button" key={p.id} class={who?.id === p.id ? "cur" : ""} onClick={() => { shut(); change({ character: p.id }); }}>{p.name}<small>{p.line}</small></button>)}</>}</Menu></div>
+        <div class="field"><span>May read</span><Menu says="May read" class="choose" face={<><Icon is="folder" size={16} />{folder ? folder.name : noFolder ? <>&nbsp;</> : "No files"}<Icon is="down" size={14} /></>}>{(shut) => <><button type="button" class={folder ? "" : "cur"} onClick={() => { shut(); change({ shelf: null }); }}>No files</button>{shelves.map((p) => <button type="button" key={p.id} class={folder?.id === p.id ? "cur" : ""} onClick={() => { shut(); change({ shelf: p.id }); }}>{p.name}<small>{p.files} files</small></button>)}{!isFar() && <><hr /><button type="button" onClick={() => { shut(); go("files"); }}>Add a folder in Files</button></>}</>}</Menu></div>
         <Own key={id ?? "new"} words={is.words} save={(words) => change({ words })} />
         <div class="truth"><h4>What leaves {isFar() ? "home" : "this computer"}</h4><p>{h.web ? "Your search words, because web search is on. Your files and chats stay." : isFar() ? "Only this conversation, encrypted, between your computer and this phone." : "Nothing. Web search is off."}</p></div>
       </aside></div>}

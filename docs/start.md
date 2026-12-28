@@ -30,6 +30,12 @@ Nefas looks at your memory, processor and graphics, and names the model that fit
 
 From here on it works without internet.
 
+## Check an answer about your files
+
+Add a folder in Files and ask about it. The numbers in an answer, and the names under it, open the page next to the chat. The sentences that hold the answer are marked, and the page is already scrolled to them.
+
+Nefas finds them on your computer by comparing the words and numbers of the question and the answer with each sentence of the page. No model is asked, so nothing gets slower. When no sentence clearly fits, or too many do, the whole piece of text the model read is marked instead. Then read a little more of it yourself.
+
 ## Commands
 
 | Command | What it does |

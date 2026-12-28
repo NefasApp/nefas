@@ -28,10 +28,12 @@ export function paper(id: number): Paper {
   return p;
 }
 
+/** ~ is the home folder, the way people write it. */
+export const fromHome = (t: string) => (t === "~" || t.startsWith("~/") || t.startsWith("~\\") ? join(homedir(), t.slice(1)) : t);
+
 export async function folderAt(text: string): Promise<string> {
-  let t = text.trim().replace(/^["']|["']$/g, "");
+  const t = fromHome(text.trim().replace(/^["']|["']$/g, ""));
   if (!t) throw new Trouble("no-folder", "No folder was given.", "Pick one, or paste its path.");
-  if (t === "~" || t.startsWith("~/") || t.startsWith("~\\")) t = join(homedir(), t.slice(1));
   const p = await realpath(resolve(t)).catch(() => { throw new Trouble("no-folder", "There is no folder at that place.", "Check the path and try again."); });
   if (!(await stat(p)).isDirectory()) throw new Trouble("not-a-folder", "That is a file, not a folder.", "Pick the folder it is in.");
   if (p === parse(p).root) throw new Trouble("too-wide", "That is the whole disk.", "Pick a folder inside it.");

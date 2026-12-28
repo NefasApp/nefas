@@ -30,7 +30,7 @@ The models had their refusals taken out, so an adult question gets an answer and
 
 ## The rooms
 
-**Ask your files.** Point Nefas at a folder. The answer names the file and the page, and one click opens that spot.
+**Ask your files.** Point Nefas at a folder. The answer names the file and the page, and one click marks the lines it came from.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="art/files-night.webp">

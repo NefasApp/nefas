@@ -304,7 +304,8 @@ th,td{padding:9px 18px 9px 0;text-align:left;vertical-align:top}
 .reader .path{padding:8px 20px 0;margin:0}
 .paper{flex:1;overflow:auto;padding:20px;display:grid;gap:12px;align-content:start;line-height:1.6;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .paper h5{font:600 14.5px/1 var(--sans);color:var(--ink-2);border-top:1px solid var(--line);padding-top:12px;margin-bottom:10px}
-.paper .hit{background:var(--mark);color:var(--ink);box-shadow:inset 4px 0 0 var(--ink);padding:12px 14px;margin:0 -14px}
+.paper .hit{display:block;background:var(--mark);color:var(--ink);box-shadow:inset 4px 0 0 var(--ink);padding:12px 14px;margin:0 -14px}
+.paper .hit.in{display:inline;box-shadow:inset 3px 0 0 var(--ink);padding:3px 4px 3px 9px;margin:0}
 .paper img{max-width:100%}
 .pages{flex:1;border:0;width:100%;background:#fff}
 .reader>.acts{padding:12px 20px;border-top:1px solid var(--line)}

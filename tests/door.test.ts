@@ -2,9 +2,10 @@ import { folder, pretendModel, script, temp } from "./kit.ts";
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { request } from "node:http";
-import { networkInterfaces } from "node:os";
+import { homedir, networkInterfaces } from "node:os";
+import { join } from "node:path";
 import { connect } from "node:net";
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { openHouse, type House } from "../app/src/door/server.ts";
 import { newCode, readToken } from "../app/src/door/rules.ts";
 import { addFromDisk } from "../app/src/parts/shelf.ts";
@@ -104,6 +105,11 @@ test("folders are picked by looking, files are opened by number and never by pat
   const f = folder("w", { "a.txt": "The plum tree.", "sub/b.txt": "x" });
   const l = (await W("GET", `/folders?at=${encodeURIComponent(f)}`)).data;
   assert.deepEqual([l.folders, l.files], [["sub"], 1]);
+  // ~ and the whole way lead to the same folder, as the window shows one and people type either
+  const all = (await W("GET", "/folders")).data;
+  for (const at of ["~", " ~/ ", homedir()]) assert.equal((await W("GET", `/folders?at=${encodeURIComponent(at)}`)).data.at, all.at, at);
+  const inside = readdirSync(homedir(), { withFileTypes: true }).find((d) => d.isDirectory() && !d.name.startsWith("."))?.name;
+  if (inside) assert.equal((await W("GET", `/folders?at=${encodeURIComponent(`~/${inside}/`)}`)).data.at ?? join(homedir(), inside), join(homedir(), inside));
   const s = (await W("POST", "/shelves", { path: f })).data;
   for (let i = 0; i < 100 && !(await W("GET", "/shelves")).data.shelves[0]?.seen; i++) await new Promise((ok) => setTimeout(ok, 50));
   const p = (await W("GET", `/shelves/${s.id}/papers`)).data;

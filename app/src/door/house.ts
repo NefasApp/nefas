@@ -141,7 +141,7 @@ door("POST /papers/:id/open", async (c) => {
 });
 /** Picking a folder: names of folders only. */
 door("GET /folders", async (c) => {
-  const at = resolve(c.query.get("at") || homedir());
+  const at = resolve(files.fromHome((c.query.get("at") ?? "").trim() || "~"));
   const list = await readdir(at, { withFileTypes: true }).catch(() => { throw new Trouble("no-look", "Nefas may not look into that folder.", "Pick another one. On a Mac, check Files and Folders in the privacy settings."); });
   const up = dirname(at);
   return { at, up: up === at ? null : up, home: homedir(), folders: list.filter((d) => d.isDirectory() && !d.name.startsWith(".") && !d.name.startsWith("$")).map((d) => d.name).sort((a, b) => a.localeCompare(b, "en", { numeric: true })), files: list.filter((d) => d.isFile() && !d.name.startsWith(".")).length, whole: at === parse(at).root };

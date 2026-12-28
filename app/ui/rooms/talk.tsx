@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Button, Copy, Grow, Icon, Img, Menu, Tool } from "../bits.tsx";
 import { Ear, micTrouble, Mouth } from "../ears.ts";
-import { go, many, nameOf, now, oops, savePrefs, toast, useShared, useTold } from "../state.ts";
+import { go, many, nameOf, now, oops, savePrefs, set, toast, useShared, useTold } from "../state.ts";
 import { beats, data, get, isFar, plain, post, type Trouble } from "../talk.ts";
 import type { Beat, Chat, ChatLine, Source } from "../types.ts";
+import type { From } from "./reader.tsx";
 import { Words } from "../words.tsx";
 
 export interface Start { drawer?: string | null; character?: string | null; shelf?: string | null; words?: string }
@@ -13,7 +14,9 @@ export interface Convo { chat: Chat | null; lines: ChatLine[]; busy: boolean; st
 
 /** Everything a room needs to hold a conversation. The answer is written by the house, so a closed tab loses nothing. */
 export function useConvo(id: string | null, o: { made?: (id: string) => void; onText?: (t: string) => void; onDone?: (l: ChatLine) => void } = {}): Convo {
-  const [chat, setChat] = useState<Chat | null>(null), [lines, setLines] = useState<ChatLine[]>([]), [busy, setBusy] = useState(false), [stage, setStage] = useState(""), [bad, setBad] = useState<Trouble | null>(null);
+  // what the list of chats already knows is right from the first moment: the folder it may read, who is talking
+  const known = () => now.chats.find((c) => c.id === id) ?? null;
+  const [chat, setChat] = useState<Chat | null>(known), [lines, setLines] = useState<ChatLine[]>([]), [busy, setBusy] = useState(false), [stage, setStage] = useState(""), [bad, setBad] = useState<Trouble | null>(null);
   const at = useRef<string | null>(null), hear = useRef<AbortController | null>(null), own = useRef<string | null>(null), says = useRef(o); says.current = o;
 
   const place = (l: ChatLine) => setLines((old) => {
@@ -52,7 +55,7 @@ export function useConvo(id: string | null, o: { made?: (id: string) => void; on
   };
   useEffect(() => {
     if (own.current && own.current === id) { own.current = null; return; }
-    hear.current?.abort(); at.current = id; setLines([]); setChat(null); setBad(null); setStage(""); setBusy(false);
+    hear.current?.abort(); at.current = id; setLines([]); setChat(known()); setBad(null); setStage(""); setBusy(false);
     if (id) load(id).catch((e) => { if (plain(e).code === "no-chat") go("ask"); else oops(e); });
   }, [id]);
   useEffect(() => () => { at.current = null; hear.current?.abort(); }, []);
@@ -60,7 +63,7 @@ export function useConvo(id: string | null, o: { made?: (id: string) => void; on
 
   const send = async (s: Send, start?: Start) => {
     let chatId = at.current;
-    if (!chatId) { const c = await post<Chat>("/chats", start ?? {}); chatId = c.id; at.current = chatId; own.current = chatId; setChat(c); says.current.made?.(chatId); }
+    if (!chatId) { const c = await post<Chat>("/chats", start ?? {}); chatId = c.id; at.current = chatId; own.current = chatId; setChat(c); set({ chats: [c, ...now.chats.filter((x) => x.id !== c.id)] }); says.current.made?.(chatId); }
     const c = new AbortController(); hear.current?.abort(); hear.current = c;
     if (s.again) setLines((old) => { const i = old.findIndex((l) => l.id === s.again), q = old[i]?.role === "assistant" ? old.findIndex((l) => l.id === old[i].above) : i; return q < 0 ? old : old.slice(0, q + 1); });
     await listen(beats<Beat>("POST", `/chats/${chatId}/ask`, { web: now.house?.web, ...s }, c.signal), chatId);
@@ -82,7 +85,7 @@ function Used({ l, open }: { l: ChatLine; open: (s: Source) => void }) {
       {used.length > 0 && used.length < list.length && <button type="button" class="ulink" onClick={() => setAll(!all)}>{all ? "Only the ones it used" : `All ${list.length} it read`}</button>}</div></div>;
 }
 
-export function Thread({ v, open, who }: { v: Convo; open: (s: Source) => void; who?: string }) {
+export function Thread({ v, open: show, who }: { v: Convo; open: (s: Source, from: From) => void; who?: string }) {
   const { lines, busy } = v, [edit, setEdit] = useState<{ id: string; text: string } | null>(null), [aloud, setAloud] = useState<string | null>(null), mouth = useRef<Mouth | null>(null);
   const s = useShared(), h = s.house!, foot = useRef<HTMLDivElement>(null), stick = useRef(true);
   useEffect(() => () => mouth.current?.stop(), []);
@@ -102,7 +105,7 @@ export function Thread({ v, open, who }: { v: Convo; open: (s: Source) => void; 
   for (const l of lines) if (l.pair && rows.at(-1)?.[0].pair === l.pair) rows.at(-1)!.push(l); else rows.push([l]);
   const turns = (l: ChatLine) => l.turn && l.turn.of.length > 1 && <span class="turns"><Tool icon="left" says="The one before" disabled={busy || l.turn.at === 0} onClick={() => v.turn(l.turn!.of[l.turn!.at - 1])} />{l.turn.at + 1} of {l.turn.of.length}<Tool icon="right" says="The next one" disabled={busy || l.turn.at === l.turn.of.length - 1} onClick={() => v.turn(l.turn!.of[l.turn!.at + 1])} /></span>;
   const answer = (l: ChatLine, two: boolean) => {
-    const live = l.state === "writing" && busy;
+    const live = l.state === "writing" && busy, open = (s: Source) => show(s, { question: lines.find((x) => x.id === l.above)?.text ?? "", answer: l.text, n: s.n });
     return <article class="it" key={l.id}>
       {(two || l.thought) && <header>{two && <b>{nameOf(l.model)}</b>}{l.thought && <details class="thought" open={live && !l.text}><summary>{live && !l.text ? "Thinking" : "How it thought about this"}</summary><div>{l.thought}</div></details>}</header>}
       {l.text ? <Words text={l.text} sources={l.sources} onSource={open} live={live} /> : live && !v.stage ? <span class="caret" /> : null}

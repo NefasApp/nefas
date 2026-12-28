@@ -1,7 +1,7 @@
 // What the whole window knows, and the events that keep it fresh.
 import { useEffect, useState } from "preact/hooks";
 import { beats, get, isFar, patch, plain, type Trouble } from "./talk.ts";
-import type { Chat, Drawer, House, Load } from "./types.ts";
+import type { Character, Chat, Drawer, House, Load, Shelf } from "./types.ts";
 
 export interface Shared { house: House | null; chats: Chat[]; drawers: Drawer[]; loads: Record<string, Load>; way: string[]; toast: { what: string; next: string; good?: boolean } | null; cut: boolean; out: boolean }
 export const now: Shared = { house: null, chats: [], drawers: [], loads: {}, way: ["ask"], toast: null, cut: false, out: false };
@@ -13,6 +13,9 @@ export function useShared(): Shared { const [, turn] = useState(0), seen = turns
 
 /** A folder the way people write it: ~ instead of the whole way to their home. */
 export const tilde = (path: string): string => { const u = now.house?.user; return u && u.length > 1 && (path === u || path.startsWith(`${u}/`) || path.startsWith(`${u}\\`)) ? `~${path.slice(u.length)}` : path; };
+
+/** The folders and characters as they were last seen, so that a room does not start with "No files" and correct itself. */
+export const seen: { shelves: Pick<Shelf, "id" | "name" | "files">[]; people: Pick<Character, "id" | "name" | "line" | "opening">[] } = { shelves: [], people: [] };
 
 // ---- where we are: #/ask/<chat> ----
 export const go = (...way: (string | null | undefined)[]) => { location.hash = `#/${way.filter(Boolean).map((w) => encodeURIComponent(w!)).join("/")}`; };

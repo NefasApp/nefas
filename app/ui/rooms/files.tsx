@@ -1,7 +1,7 @@
 // The library: folders the person pointed at, what was read in them, and asking about them.
 import { useEffect, useState } from "preact/hooks";
 import { Button, Icon, Loading, Sheet, stopLoad, running, Sure, Tool } from "../bits.tsx";
-import { tilde, attempt, gb, go, many, oops, useShared, useTold, when } from "../state.ts";
+import { tilde, attempt, gb, go, many, oops, seen, useShared, useTold, when } from "../state.ts";
 import { drop, get, post } from "../talk.ts";
 import type { Paper, Reading, Shelf, Source } from "../types.ts";
 import { Reader } from "./reader.tsx";
@@ -11,7 +11,7 @@ interface Look { at: string; up: string | null; home: string; folders: string[];
 /** Walks through the folders of this computer. Only names of folders are shown. */
 export function PickFolder({ title, yes, shut, pick }: { title: string; yes: string; shut: () => void; pick: (path: string) => Promise<unknown> }) {
   const [l, setL] = useState<Look | null>(null), [typed, setTyped] = useState(""), [busy, setBusy] = useState(false);
-  const look = (at?: string) => get<Look>(`/folders${at ? `?at=${encodeURIComponent(at)}` : ""}`).then((r) => { setL(r); setTyped(r.at); }).catch(oops);
+  const look = (at?: string) => get<Look>(`/folders${at ? `?at=${encodeURIComponent(at)}` : ""}`).then((r) => { setL(r); setTyped(tilde(r.at)); }).catch(oops);
   useEffect(() => { void look(); }, []);
   const sep = l?.at.includes("\\") ? "\\" : "/";
   return <Sheet title={title} shut={shut} wide>
@@ -26,7 +26,7 @@ const STATE = (p: Paper) => (p.state === "ready" ? (["pdf", "word", "slides"].in
 
 export function Files({ id }: { id: string | null }) {
   const s = useShared(), h = s.house!, [d, setD] = useState<{ shelves: Shelf[]; reading: Reading[]; finder: { here: boolean; bytes: number } } | null>(null), [papers, setPapers] = useState<Paper[]>([]), [picking, setPicking] = useState(false), [bin, setBin] = useState(false), [src, setSrc] = useState<Pick<Source, "kind" | "title" | "where" | "paper" | "text"> | null>(null), [q, setQ] = useState("");
-  const load = () => get<NonNullable<typeof d>>("/shelves").then(setD).catch(oops);
+  const load = () => get<NonNullable<typeof d>>("/shelves").then((r) => { seen.shelves = r.shelves; setD(r); }).catch(oops);
   useEffect(() => { void load(); }, []);
   const at = d?.shelves.find((x) => x.id === id) ?? null;
   useEffect(() => { if (d && !at && d.shelves[0]) go("files", d.shelves[0].id); }, [d, id]);
