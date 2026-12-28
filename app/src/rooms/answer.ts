@@ -146,7 +146,7 @@ export function ask(chatId: string, a: Ask): Job {
         try {
           const lines = await fitted(awake, system, before, q, squeeze);
           const r = await say(awake, { lines, think: a.think, warmth: a.warmth ?? (sources.length ? 0.3 : undefined), signal: s, onText, onThought: (t) => { thought += t; beat({ k: "thought", id: l.id, t }); } });
-          await finish(r.ended === "long" ? "long" : "done", r.pace);
+          await finish(r.ended, r.pace);
           break;
         } catch (e) {
           if (e instanceof TooLong && squeeze > 0.3 && !out) { squeeze *= 0.6; continue; }

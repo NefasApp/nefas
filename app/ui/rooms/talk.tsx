@@ -108,6 +108,7 @@ export function Thread({ v, open, who }: { v: Convo; open: (s: Source) => void; 
       {l.text ? <Words text={l.text} sources={l.sources} onSource={open} live={live} /> : live && !v.stage ? <span class="caret" /> : null}
       {!live && l.state === "stopped" && <p class="hush">You stopped it here.</p>}
       {!live && l.state === "long" && <p class="hush">It ran out of room. Say "go on" to hear the rest.</p>}
+      {!live && l.state === "looped" && <p class="hush">The model began to repeat itself, so Nefas stopped it. Ask again, or pick a bigger model.</p>}
       {!live && l.state === "failed" && !v.bad && <p class="hush">This answer did not come through. Press Try again.</p>}
       {(l.text || !live) && <Used l={l} open={open} />}
       {!live && <footer>{l.pair && !busy && two && <Button small kind="sun" onClick={() => v.keep(l.id)}>Keep this one</Button>}{turns(l)}<Copy text={l.text} says="Copy the answer" /><Tool icon={aloud === l.id ? "stop" : "sound"} says={aloud === l.id ? "Stop reading" : "Read it aloud"} onClick={() => read(l)} />

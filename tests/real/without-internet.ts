@@ -4,13 +4,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { docx, pdf, xlsx } from "../papers.ts";
-import { ask, follow } from "../../app/src/rooms/answer.ts";
+import { ask, follow, stopAnswer } from "../../app/src/rooms/answer.ts";
 import { newChat, thread, dropChat } from "../../app/src/rooms/chats.ts";
 import { addShelf, dropShelf, readShelf } from "../../app/src/rooms/files/shelves.ts";
 import { hear, speak, stopVoice, voiceState } from "../../app/src/rooms/voice/voice.ts";
 import { propose, task, yes, undo } from "../../app/src/rooms/tasks/tasks.ts";
 import { FINDER, finderHere, stopFinder } from "../../app/src/brain/meaning.ts";
-import { inLine, rest } from "../../app/src/brain/runner.ts";
+import { inLine, mood, rest } from "../../app/src/brain/runner.ts";
 import { closeReader } from "../../app/src/rooms/files/desk.ts";
 import { characters } from "../../app/src/rooms/characters.ts";
 import { setPref } from "../../app/src/base/prefs.ts";
@@ -29,7 +29,9 @@ put("garden.md", "# Garden\n\nTomatoes go out in the middle of May. The apple tr
 async function one(o: Parameters<typeof newChat>[0], q: Parameters<typeof ask>[1]) {
   const c = newChat(o), at = Date.now(); let bad = ""; let first = 0;
   ask(c.id, q);
+  const slow = setTimeout(() => { const t = thread(c.id).at(-1)!, m = mood(); tell("stuck", { asked: q.text, first, model: m, length: t.text.length, end: t.text.slice(-300) }); stopAnswer(c.id); }, 150_000);
   for await (const b of follow(c.id)) { if (b.k === "text" && !first) first = Date.now() - at; if (b.k === "trouble") bad = b.what; }
+  clearTimeout(slow);
   const l = thread(c.id).at(-1)!; dropChat(c.id);
   return { answer: l.text, sources: (l.sources ?? []).map((s) => `${s.title} ${s.page ?? ""}`.trim()), pace: l.pace, first, all: Date.now() - at, bad };
 }

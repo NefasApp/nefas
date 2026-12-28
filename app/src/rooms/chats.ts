@@ -8,7 +8,7 @@ export interface Source { n: number; kind: "file" | "web"; title: string; where:
   asked?: string }
 export interface ChatLine {
   id: string; chat: string; above: string | null; role: "user" | "assistant"; text: string; thought: string | null; model: string | null;
-  sources: Source[] | null; images: string[] | null; state: "done" | "writing" | "stopped" | "failed" | "long"; pair: string | null; pace: number | null; made: number;
+  sources: Source[] | null; images: string[] | null; state: "done" | "writing" | "stopped" | "failed" | "long" | "looped"; pair: string | null; pace: number | null; made: number;
   turn?: { at: number; of: string[] };
 }
 export interface Chat {

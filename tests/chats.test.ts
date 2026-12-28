@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { addFromDisk } from "../app/src/parts/shelf.ts";
 import { ask, follow, stopAnswer, type Ask, type Beat } from "../app/src/rooms/answer.ts";
 import * as C from "../app/src/rooms/chats.ts";
-import { mood, inLine, rest, wake } from "../app/src/brain/runner.ts";
+import { looping, mood, inLine, rest, wake } from "../app/src/brain/runner.ts";
 import { setPref } from "../app/src/base/prefs.ts";
 import { addShelf } from "../app/src/rooms/files/shelves.ts";
 import { characters, memories, newCharacter } from "../app/src/rooms/characters.ts";
@@ -42,6 +42,21 @@ test("stop keeps what was written so far", async () => {
   const l = C.thread(c.id).at(-1)!;
   assert.equal(l.state, "stopped");
   assert.ok(l.text.length > 15 && l.text.length < 1500);
+});
+
+test("a model that repeats itself for ever is stopped", async () => {
+  script([{ when: "stuck", say: "It begins well. " + "and so on and on ".repeat(1200) }]);
+  const c = C.newChat();
+  await talk(c.id, { text: "stuck" });
+  const l = C.thread(c.id).at(-1)!;
+  assert.equal(l.state, "looped");
+  assert.ok(l.text.length > 3000 && l.text.length < 6000, String(l.text.length));
+});
+
+test("long lists, tables and lines asked for many times are not taken for a loop", () => {
+  const rows = Array.from({ length: 400 }, (_x, i) => `| ${i} | ${i * 7} |`).join("\n");
+  for (const t of ["", "ha".repeat(600), rows, "I will not talk in class.\n".repeat(100), "-".repeat(2000)]) assert.equal(looping(t), false, t.slice(0, 30));
+  assert.equal(looping("x " + "the same words again. ".repeat(200)), true);
 });
 
 test("closing the window does not stop the answer", async () => {

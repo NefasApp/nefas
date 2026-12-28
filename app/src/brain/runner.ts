@@ -97,7 +97,7 @@ export interface Wish {
   lines: Line[]; think?: boolean; max?: number; warmth?: number; topP?: number; stop?: string[]; seed?: number;
   shape?: Record<string, unknown>; signal?: AbortSignal; onText?: (t: string) => void; onThought?: (t: string) => void; onStart?: () => void;
 }
-export interface Answer { text: string; thought: string; pace: number; asked: number; said: number; ended: "done" | "long" }
+export interface Answer { text: string; thought: string; pace: number; asked: number; said: number; ended: "done" | "long" | "looped" }
 
 export class TooLong extends Error { constructor() { super("too long"); } }
 
@@ -110,9 +110,23 @@ export function bodyFor(m: Model, w: Wish): Record<string, unknown> {
   };
 }
 
+/** A small model can get stuck and write the same words for ever. True when the end of the text is one piece, repeated at least 40 times and over 3000 signs. */
+export function looping(t: string): boolean {
+  for (let p = 1; p <= 400; p++) {
+    const from = t.length - Math.max(3000, p * 40);
+    if (from < p) return false;
+    let i = t.length - 1;
+    while (i >= from && t[i] === t[i - p]) i--;
+    if (i < from) return true;
+  }
+  return false;
+}
+const SILENT = 120_000;
+
 /** Ask the awake model. */
 export async function say(a: Awake, w: Wish): Promise<Answer> {
   const done = busy();
+  let silent = false, heard = 0, watch: NodeJS.Timeout | null = null;
   try {
     const res = await inside(a.engine.port, "/v1/chat/completions", { secret: a.engine.secret, body: bodyFor(a.model, w), signal: w.signal });
     if (res.statusCode !== 200) {
@@ -123,22 +137,26 @@ export async function say(a: Awake, w: Wish): Promise<Answer> {
       throw new Trouble("engine-said-no", "The model could not work with that.", `Try again, or start a new chat. (${t.slice(0, 160)})`, 500);
     }
     const out: Answer = { text: "", thought: "", pace: 0, asked: 0, said: 0, ended: "done" };
-    let started = false;
+    let started = false, looked = 0;
+    watch = setInterval(() => { if (heard && Date.now() - heard > SILENT) { silent = true; res.destroy(new Error("silent")); } }, 5000);
     for await (const e of eventsOf(res) as AsyncGenerator<{ error?: { message?: string }; choices?: { delta?: { content?: string; reasoning_content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens: number; completion_tokens: number }; timings?: { predicted_per_second?: number } }>) {
       if (e.error) { if (/context/i.test(e.error.message ?? "")) throw new TooLong(); throw new Trouble("engine-said-no", "The model stopped in the middle.", "Try again.", 500); }
       const c = e.choices?.[0];
+      heard = Date.now();
       if (!started && c?.delta && (c.delta.content || c.delta.reasoning_content)) { started = true; w.onStart?.(); }
       if (c?.delta?.reasoning_content) { out.thought += c.delta.reasoning_content; w.onThought?.(c.delta.reasoning_content); }
       if (c?.delta?.content) { out.text += c.delta.content; w.onText?.(c.delta.content); }
       if (c?.finish_reason === "length") out.ended = "long";
+      if (out.text.length + out.thought.length > looked + 500) { looked = out.text.length + out.thought.length; if (looping(out.text) || looping(out.thought)) { out.ended = "looped"; break; } }
       if (e.usage) { out.asked = e.usage.prompt_tokens; out.said = e.usage.completion_tokens; }
       if (e.timings?.predicted_per_second) out.pace = e.timings.predicted_per_second;
     }
     return out;
   } catch (e) {
+    if (silent && !w.signal?.aborted) { await rest(); throw new Trouble("engine-stopped", "The model went silent in the middle of the answer.", "Try again. If it keeps happening, pick a smaller model.", 500); }
     if (!a.engine.alive && !w.signal?.aborted && !(e instanceof TooLong)) throw e instanceof Trouble ? e : new Trouble("engine-stopped", "The model stopped in the middle of the answer.", "Try again. If it keeps happening, pick a smaller model.", 500);
     throw e;
-  } finally { done(); }
+  } finally { if (watch) clearInterval(watch); done(); }
 }
 
 /** How many tokens a text takes for the awake model. */
