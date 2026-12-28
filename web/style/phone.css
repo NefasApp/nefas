@@ -1,5 +1,5 @@
 /* What only the phone page has on top of the app's own style. */
-.number{font:700 clamp(58px,19vw,110px)/1 var(--display)!important;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--sun)!important}
+.number{font:700 clamp(58px,19vw,110px)/1 var(--display)!important;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:inherit}
 .howto-phone{display:grid;gap:14px;counter-reset:n;margin:4px 0 14px}
 .howto-phone li{display:grid;grid-template-columns:32px 1fr;align-items:center;font-size:17.5px;counter-increment:n}
 .howto-phone li::before{content:counter(n);font:700 21px/1 var(--display)}
