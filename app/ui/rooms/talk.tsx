@@ -17,7 +17,7 @@ export function useConvo(id: string | null, o: { made?: (id: string) => void; on
   // what the list of chats already knows is right from the first moment: the folder it may read, who is talking
   const known = () => now.chats.find((c) => c.id === id) ?? null;
   const [chat, setChat] = useState<Chat | null>(known), [lines, setLines] = useState<ChatLine[]>([]), [busy, setBusy] = useState(false), [stage, setStage] = useState(""), [bad, setBad] = useState<Trouble | null>(null);
-  const at = useRef<string | null>(null), hear = useRef<AbortController | null>(null), own = useRef<string | null>(null), says = useRef(o); says.current = o;
+  const at = useRef<string | null>(null), hear = useRef<AbortController | null>(null), own = useRef<string | null>(null), says = useRef(o), mine = useRef(0); says.current = o;
 
   const place = (l: ChatLine) => setLines((old) => {
     if (old.some((x) => x.id === l.id)) return old.map((x) => (x.id === l.id ? { ...x, ...l } : x));
@@ -25,6 +25,8 @@ export function useConvo(id: string | null, o: { made?: (id: string) => void; on
     return [...kept, ...(l.pair ? old.filter((x) => x.pair === l.pair) : []), l];
   });
   const listen = async (src: AsyncGenerator<Beat>, chatId: string) => {
+    // the house also tells everybody that an answer is being written. This window already hears it, from this moment and not from the next drawing
+    const turn = Date.now() + Math.random(); mine.current = turn;
     setBusy(true); setBad(null);
     let ended = false;
     const add = new Map<string, { t: string; thought: string }>(); let frame = 0;
@@ -40,7 +42,7 @@ export function useConvo(id: string | null, o: { made?: (id: string) => void; on
         else if (b.k === "end") ended = true;
       }
     } catch (e) { if ((e as Error).name !== "AbortError" && at.current === chatId) { const t = plain(e); if (t.status === 401) oops(e); else setBad(t); ended = true; } }
-    finally { if (at.current === chatId) { setBusy(false); setStage(""); if (ended) void load(chatId, false).catch(() => {}); } }
+    finally { if (mine.current === turn) mine.current = 0; if (at.current === chatId) { setBusy(false); setStage(""); if (ended) void load(chatId, false).catch(() => {}); } }
   };
   const load = async (chatId: string, follow = true) => {
     const r = await get<{ chat: Chat; lines: ChatLine[]; busy: boolean }>(`/chats/${chatId}`);
@@ -59,7 +61,7 @@ export function useConvo(id: string | null, o: { made?: (id: string) => void; on
     if (id) load(id).catch((e) => { if (plain(e).code === "no-chat") go("ask"); else oops(e); });
   }, [id]);
   useEffect(() => () => { at.current = null; hear.current?.abort(); }, []);
-  useTold((e) => { if (e.kind === "chat" && e.chat === at.current && e.state === "writing" && !busy) void load(e.chat as string).catch(() => {}); if (e.kind === "chats" && at.current && !busy) get<{ chat: Chat }>(`/chats/${at.current}`).then((r) => { if (at.current === r.chat.id) setChat(r.chat); }).catch(() => {}); }, [busy]);
+  useTold((e) => { if (e.kind === "chat" && e.chat === at.current && e.state === "writing" && !busy && !mine.current) void load(e.chat as string).catch(() => {}); if (e.kind === "chats" && at.current && !busy) get<{ chat: Chat }>(`/chats/${at.current}`).then((r) => { if (at.current === r.chat.id) setChat(r.chat); }).catch(() => {}); }, [busy]);
 
   const send = async (s: Send, start?: Start) => {
     let chatId = at.current;

@@ -74,6 +74,20 @@ test("a folder and a file with hostile names are shown as plain words", { skip: 
   assert.equal(await page.evaluate(() => (window as unknown as { bad?: number }).bad), undefined); assert.equal(await page.locator("b[onmouseover]").count(), 0); assert.deepEqual(went, []);
 });
 
+test("a second question in the same chat is heard once, by the window that asked it", { skip }, async () => {
+  // it used to hang up on itself and listen again from the side, and Voice then took the talk for finished and stayed silent
+  script([{ when: "again", say: "Yes, again." }]);
+  await page.evaluate(() => { location.hash = "#/ask"; }); await page.waitForTimeout(400);
+  const heard: string[] = [], note = (r: { url(): string }) => { if (/\/(ask|follow)$/.test(new URL(r.url()).pathname)) heard.push(new URL(r.url()).pathname.split("/").at(-1)!); };
+  page.on("request", note);
+  for (let i = 1; i <= 5; i++) {
+    await page.fill(".composer textarea", `again ${i}`); await page.keyboard.press("Enter");
+    await page.waitForFunction((n) => document.querySelectorAll(".thread article.it footer").length === n, i); await page.waitForTimeout(150);
+  }
+  page.off("request", note);
+  assert.deepEqual(heard, Array(5).fill("ask"));
+});
+
 test("every room fits on a narrow screen", { skip }, async () => {
   const c = await b.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }), p = await c.newPage();
   await p.goto(`${h.address}/#in=${newCode()}`); await p.waitForSelector(".composer textarea");
