@@ -13,6 +13,7 @@ export const places = {
   pictures: join(HOME, "pictures"),
   faces: join(HOME, "faces"),
   scratch: join(HOME, "scratch"),
+  read: join(HOME, "read"),
   store: join(HOME, "nefas.sqlite"),
   token: join(HOME, "access-token"),
   running: join(HOME, "running.json"),
@@ -22,5 +23,5 @@ export const places = {
 
 export function makePlaces(): void {
   mkdirSync(HOME, { recursive: true, mode: 0o700 });
-  for (const p of [places.engines, places.models, places.voice, places.pictures, places.faces, places.scratch]) mkdirSync(p, { recursive: true, mode: 0o700 });
+  for (const p of [places.engines, places.models, places.voice, places.pictures, places.faces, places.scratch, places.read]) mkdirSync(p, { recursive: true, mode: 0o700 });
 }

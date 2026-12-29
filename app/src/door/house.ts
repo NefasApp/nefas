@@ -63,6 +63,7 @@ door("PATCH /prefs", (c) => {
     if (k === "relay" && v && !/^wss:\/\/[^\s/?#@]+(\/[^\s?#]*)?$|^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[^\s?#]*)?$/.test(String(v))) throw new Trouble("bad-address", "A relay address starts with wss://", "Check it and try again.");
     if (k === "searchAddress" && v && !/^https?:\/\/[^\s@]+$/.test(String(v))) throw new Trouble("bad-address", "A search address starts with http:// or https://", "Check it and try again.");
     try { setPref(k as keyof Prefs, v as never); } catch (e) { throw new Trouble("bad-setting", "That setting cannot have that value.", (e as Error).message); }
+    if (k === "keepRead") chats.tidyCopies();
   }
   return shownPrefs();
 });
@@ -216,7 +217,7 @@ async function sizeOf(p: string): Promise<number> {
   for (const d of await readdir(p, { withFileTypes: true }).catch(() => [])) if (!d.isSymbolicLink()) n += await sizeOf(join(p, d.name));
   return n;
 }
-door("GET /storage", async () => ({ home: places.home, chats: (await sizeOf(places.store)) + (await sizeOf(`${places.store}-wal`)), models: await sizeOf(places.models), engines: await sizeOf(places.engines), voice: await sizeOf(places.voice), pictures: await sizeOf(places.pictures), scratch: await sizeOf(places.scratch) }));
+door("GET /storage", async () => ({ home: places.home, chats: (await sizeOf(places.store)) + (await sizeOf(`${places.store}-wal`)), models: await sizeOf(places.models), engines: await sizeOf(places.engines), voice: await sizeOf(places.voice), pictures: await sizeOf(places.pictures), scratch: await sizeOf(places.scratch), read: await sizeOf(places.read) }));
 door("POST /storage/tidy", async () => { for (const f of shelf.strayParts()) await rm(join(places.models, f), { force: true }); await rm(places.scratch, { recursive: true, force: true }); return { ok: true }; });
 door("GET /went-out", () => rows("SELECT at, why, host, what FROM went_out ORDER BY id DESC LIMIT 300"));
 door("GET /engines", () => [{ what: "Answers", name: "llama.cpp", ...ANSWERING, archives: undefined }, { what: "Pictures", name: "stable-diffusion.cpp", ...PAINTING, archives: undefined }, { what: "Voice", name: "sherpa-onnx", version: SPEAKING.version, licence: SPEAKING.licence, from: SPEAKING.from }]);
@@ -230,7 +231,7 @@ export async function deleteEverything(): Promise<void> {
   for (const l of shelf.loadList()) shelf.stopLoad(l.id);
   await Promise.all([inLine(rest), stopFinder(), voice.stopVoice()]);
   closeReader(); closeStore();
-  for (const d of [places.models, places.engines, places.voice, places.pictures, places.faces, places.scratch, places.children, places.store, `${places.store}-wal`, `${places.store}-shm`, places.token, places.running, places.log]) await rm(d, { recursive: true, force: true, maxRetries: 5 });
+  for (const d of [places.models, places.engines, places.voice, places.pictures, places.faces, places.scratch, places.read, places.children, places.store, `${places.store}-wal`, `${places.store}-shm`, places.token, places.running, places.log]) await rm(d, { recursive: true, force: true, maxRetries: 5 });
   // the folder itself only if nothing else is in it: somebody may have put NEFAS_HOME in a place with other things
   const { rmdir } = await import("node:fs/promises");
   await rmdir(places.home).catch(() => {});

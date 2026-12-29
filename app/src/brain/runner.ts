@@ -8,6 +8,9 @@ import { tell } from "../base/events.ts";
 import { Trouble, plain } from "../base/trouble.ts";
 import { Engine } from "./engine.ts";
 import { eventsOf, inside, insideJson } from "../base/inside.ts";
+import { hasRead, putAway, reading, somethingElse, takeBack } from "./kept.ts";
+import { places } from "../base/places.ts";
+import { mkdirSync } from "node:fs";
 
 export interface Line { role: "system" | "user" | "assistant"; content: string | Block[] }
 export type Block = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
@@ -59,7 +62,8 @@ export async function wake(id?: string | null, signal?: AbortSignal): Promise<Aw
     const off = pref("graphics") === "off";
     const args = ["-m", fileOf(m), "-c", String(tokens), "-np", "1", "-t", t, "-tb", t, "--jinja", "-cram", "256", "--no-warmup", "-lv", "2",
       ...(off ? ["--device", "none", "--no-mmproj-offload"] : []), ...(hasEyes(m) ? ["-mm", eyesOf(m)!, "--image-max-tokens", "1024"] : ["--no-mmproj"])];
-    const engine = new Engine(answeringProgram(), args);
+    mkdirSync(places.read, { recursive: true, mode: 0o700 });
+    const engine = new Engine(answeringProgram(), [...args, "--slot-save-path", places.read]);
     await engine.start(signal);
     const props = await insideJson<{ default_generation_settings?: { n_ctx?: number } }>(engine.port, "/props", { secret: engine.secret });
     now = { model: m, engine, tokens: props.data.default_generation_settings?.n_ctx ?? tokens, eyes: hasEyes(m) };
@@ -77,6 +81,7 @@ export async function wake(id?: string | null, signal?: AbortSignal): Promise<Aw
 
 export async function rest(): Promise<void> {
   const a = now;
+  if (a) await putAway();
   now = null;
   if (idle) clearTimeout(idle);
   if (a) { await a.engine.stop(); set({ state: "resting", model: null, tokens: 0, eyes: false }); }
@@ -95,9 +100,11 @@ function busy(): () => void {
 
 export interface Wish {
   lines: Line[]; think?: boolean; max?: number; warmth?: number; topP?: number; stop?: string[]; seed?: number;
+  /** The chat these lines are. Everything else is a side question. */
+  chat?: string;
   shape?: Record<string, unknown>; signal?: AbortSignal; onText?: (t: string) => void; onThought?: (t: string) => void; onStart?: () => void;
 }
-export interface Answer { text: string; thought: string; pace: number; asked: number; said: number; ended: "done" | "long" | "looped" }
+export interface Answer { text: string; thought: string; pace: number; asked: number; said: number; /** How many tokens of the question had to be read. The rest the model still knew. */ read: number; ended: "done" | "long" | "looped" }
 
 export class TooLong extends Error { constructor() { super("too long"); } }
 
@@ -128,6 +135,9 @@ export async function say(a: Awake, w: Wish): Promise<Answer> {
   const done = busy();
   let silent = false, heard = 0, watch: NodeJS.Timeout | null = null;
   try {
+    if (w.chat) await takeBack(w.chat, a); else await somethingElse();
+    w.signal?.throwIfAborted();
+    reading();
     const res = await inside(a.engine.port, "/v1/chat/completions", { secret: a.engine.secret, body: bodyFor(a.model, w), signal: w.signal });
     if (res.statusCode !== 200) {
       const parts: Buffer[] = [];
@@ -136,10 +146,10 @@ export async function say(a: Awake, w: Wish): Promise<Answer> {
       if (/exceed_context_size|context size|too long/i.test(t)) throw new TooLong();
       throw new Trouble("engine-said-no", "The model could not work with that.", `Try again, or start a new chat. (${t.slice(0, 160)})`, 500);
     }
-    const out: Answer = { text: "", thought: "", pace: 0, asked: 0, said: 0, ended: "done" };
+    const out: Answer = { text: "", thought: "", pace: 0, asked: 0, said: 0, read: 0, ended: "done" };
     let started = false, looked = 0;
     watch = setInterval(() => { if (heard && Date.now() - heard > SILENT) { silent = true; res.destroy(new Error("silent")); } }, 5000);
-    for await (const e of eventsOf(res) as AsyncGenerator<{ error?: { message?: string }; choices?: { delta?: { content?: string; reasoning_content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens: number; completion_tokens: number }; timings?: { predicted_per_second?: number } }>) {
+    for await (const e of eventsOf(res) as AsyncGenerator<{ error?: { message?: string }; choices?: { delta?: { content?: string; reasoning_content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens: number; completion_tokens: number }; timings?: { predicted_per_second?: number; prompt_n?: number } }>) {
       if (e.error) { if (/context/i.test(e.error.message ?? "")) throw new TooLong(); throw new Trouble("engine-said-no", "The model stopped in the middle.", "Try again.", 500); }
       const c = e.choices?.[0];
       heard = Date.now();
@@ -150,9 +160,13 @@ export async function say(a: Awake, w: Wish): Promise<Answer> {
       if (out.text.length + out.thought.length > looked + 500) { looked = out.text.length + out.thought.length; if (looping(out.text) || looping(out.thought)) { out.ended = "looped"; break; } }
       if (e.usage) { out.asked = e.usage.prompt_tokens; out.said = e.usage.completion_tokens; }
       if (e.timings?.predicted_per_second) out.pace = e.timings.predicted_per_second;
+      if (e.timings?.prompt_n !== undefined) out.read = e.timings.prompt_n;
     }
+    if (w.chat) hasRead(w.chat, a, out.asked + out.said);
     return out;
   } catch (e) {
+    // stopped by hand: what it had read until then still counts
+    if (w.chat && heard && w.signal?.aborted && a.engine.alive) hasRead(w.chat, a, Math.round(JSON.stringify(w.lines.map((l) => (typeof l.content === "string" ? l.content : ""))).length / 4));
     if (silent && !w.signal?.aborted) { await rest(); throw new Trouble("engine-stopped", "The model went silent in the middle of the answer.", "Try again. If it keeps happening, pick a smaller model.", 500); }
     if (!a.engine.alive && !w.signal?.aborted && !(e instanceof TooLong)) throw e instanceof Trouble ? e : new Trouble("engine-stopped", "The model stopped in the middle of the answer.", "Try again. If it keeps happening, pick a smaller model.", 500);
     throw e;

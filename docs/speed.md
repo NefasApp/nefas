@@ -25,6 +25,21 @@ Two chats about three papers, 12 follow-up questions, Qwen 3.5 2B on the laptop 
 
 When a chat gets longer than the model can hold, the oldest questions give up their pages first, four at a time.
 
+## Coming back to a chat
+
+After a quarter of an hour without a question the model leaves the memory of the computer, and when you open another chat it turns to that one. Before it does, Nefas puts what the model has read on your disk. Come back an hour or a week later and it goes on where it was.
+
+A chat of about 2,800 pieces, Qwen 3.5 2B on the laptop above, the model asleep, one more question asked. Waking the model is part of the time:
+
+| The first word of the answer | After |
+|---|---|
+| The whole chat read again, as it was | 27.7 seconds |
+| Picked up from disk, as it is now | 3.3 seconds |
+
+That chat takes 118 MB on the disk. The copies lie in the folder `read`, together they use at most 4 GB and never more than a tenth of the free space, and the ones you have not used for the longest time go first. A copy goes when you delete its chat. In Settings, under Answers, you can switch it off or give it 20 GB.
+
+A copy belongs to one chat and one model. The engine compares it word for word with the chat before it is used, so if you change an earlier question, everything after it is read again. A model that has eyes for pictures reads its chats from the start.
+
 ## Measured by others
 
 These numbers come from the public scoreboards of llama.cpp, the engine Nefas uses. All of them were made with the same model, Llama 2 7B in Q4_0, a file of 3.8 GB. That is between Qwen 3.5 4B (2.7 GB) and Qwen 3.5 9B (5.6 GB) on our shelf.

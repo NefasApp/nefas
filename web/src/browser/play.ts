@@ -35,7 +35,7 @@ export function play(r: Record, now = () => Date.now(), sleep = (ms: number, s?:
 
   const house = (): House => ({
     version: r.house.version, phone: false, home: `${HOME}/.nefas`, user: HOME, mood: { state: "awake", model: r.house.model.id, tokens: 0, eyes: false }, model: r.house.model.id, web: false, pick: r.house.model.id, engineBytes: 0, loads: [], port: 4747,
-    prefs: { model: r.house.model.id, web: false, searchWith: "wikipedia", searchToken: "", searchAddress: "", phone: false, relay: "", words: "", idleMinutes: 10, memoryRoom: 0, graphics: "auto", threads: 0, pictureEngine: "", voice: "", voiceSpeed: 1, hearing: "english", theme: "system", firstRunDone: true, port: 4747 },
+    prefs: { model: r.house.model.id, web: false, searchWith: "wikipedia", searchToken: "", searchAddress: "", keepRead: 4, phone: false, relay: "", words: "", idleMinutes: 10, memoryRoom: 0, graphics: "auto", threads: 0, pictureEngine: "", voice: "", voiceSpeed: 1, hearing: "english", theme: "system", firstRunDone: true, port: 4747 },
     machine: { system: "", platform: "", arch: "", chip: "", cores: 0, memoryGB: 0, freeGB: 0, graphics: null, laptop: true },
     models: [{ id: r.house.model.id, name: r.house.model.name, maker: "", says: "", licence: "", from: "", bytes: 0, sees: false, eyesBytes: 0, here: true, eyes: false, own: false, path: null, memoryGB: 0, fit: "good", why: "" }],
     voice: { can: false, ready: false, bytes: 0, hearing: "english", many: { bytes: 0, here: false }, voices: [], voice: "", speed: 1 }, pictures: { can: false, why: "", ready: false, bytes: 0, model: "", licence: "", now: null, waiting: [], seconds: {} }, finder: { here: true, bytes: 0 },

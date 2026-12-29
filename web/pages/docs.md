@@ -21,6 +21,7 @@ Everything Nefas saves is in one folder in your home folder.
   nefas.sqlite   your chats, characters, folders and settings
   models/        the model files, several gigabytes each
   pictures/      the pictures you made
+  read/          what the models have read in your chats, so they can go on from there
   engines/       the programs that run the models
   voice/         the parts that hear and speak
   access-token   what your own code shows at the door

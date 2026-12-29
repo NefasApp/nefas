@@ -15,6 +15,7 @@ import { settleTasks } from "../rooms/tasks/tasks.ts";
 import { run as sql } from "../base/store.ts";
 import { note } from "../brain/engine.ts";
 import { go, Raw, type Out } from "./desk.ts";
+import { tidyCopies } from "../rooms/chats.ts";
 import { deleteEverything, houseAt, onGoodbye } from "./house.ts";
 import { bearer, enter, isCode, isWindow, newCode, readToken, rightPlace, same } from "./rules.ts";
 import { Events, v1 } from "./v1.ts";
@@ -46,6 +47,7 @@ export async function openHouse(): Promise<House> {
   makePlaces();
   void sweep();
   settleTasks();
+  tidyCopies();
   sql("UPDATE lines SET state='stopped' WHERE state='writing'");
   const files = windowFiles(), hand = randomBytes(32).toString("base64url"), port = await pickPort();
   houseAt(port);

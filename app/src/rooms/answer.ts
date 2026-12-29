@@ -7,6 +7,7 @@ import { laidOut, namedAgain, numbered, written } from "./pieces.ts";
 import { searchWeb } from "./web.ts";
 import { careful, HOUSE_RULES, look as wordsCheck, refusal, QUESTION, type Judge } from "../brain/careful.ts";
 import { count, inLine, pickModel, say, shaped, TooLong, wake, type Awake, type Block, type Line } from "../brain/runner.ts";
+import { questionOver, turnToChat } from "../brain/kept.ts";
 import { newId, run } from "../base/store.ts";
 import { pref } from "../base/prefs.ts";
 import { plain, Trouble } from "../base/trouble.ts";
@@ -94,7 +95,7 @@ export function ask(chatId: string, a: Ask): Job {
     }
     const list = a.second && a.second !== (a.model ?? pref("model")) ? [a.model, a.second] : [a.model];
     const pair = list.length > 1 ? newId() : null;
-    for (const id of list) { if (j.stop.signal.aborted) return; await inLine(() => one(q, id, pair)); }
+    for (const id of list) { if (j.stop.signal.aborted) return; await inLine(() => one(q, id, pair).finally(() => questionOver(chatId))); }
     if (pair) run("UPDATE chats SET tip=(SELECT id FROM lines WHERE pair=? ORDER BY made, id LIMIT 1) WHERE id=?", pair, chatId);
   }
 
@@ -104,6 +105,7 @@ export function ask(chatId: string, a: Ask): Job {
     const m = await pickModel(id);
     beat({ k: "stage", text: `Waking ${m.name}` });
     const awake = await wake(m.id, s);
+    await turnToChat(chatId);
     beat({ k: "stage", text: "" });
     const before = thread(chatId, q.id).slice(0, -1);
     const who = c.character ? character(c.character) : null;
@@ -121,7 +123,7 @@ export function ask(chatId: string, a: Ask): Job {
     beat({ k: "line", line: { ...l, turn: thread(chatId, l.id).at(-1)?.turn } });
     beat({ k: "stage", text: "" });
 
-    const system = (base: Source[], alone: boolean) => systemText(c.words, who, base, !!c.shelf, alone, a.spoken);
+    const system = (base: Source[], alone: boolean) => systemText(c.words, who, base, !!c.shelf, alone, a.spoken, c.made);
     let out = "", thought = "", held = false, saved = Date.now();
     const onText = (t: string) => {
       out += t;
@@ -148,8 +150,9 @@ export function ask(chatId: string, a: Ask): Job {
       for (;;) {
         try {
           const lines = await fitted(awake, system, before, q, sources, squeeze);
-          const r = await say(awake, { lines, think: a.think, warmth: a.warmth ?? (sources.length ? 0.3 : undefined), signal: s, onText, onThought: (t) => { thought += t; beat({ k: "thought", id: l.id, t }); } });
+          const r = await say(awake, { chat: chatId, lines, think: a.think, warmth: a.warmth ?? (sources.length ? 0.3 : undefined), signal: s, onText, onThought: (t) => { thought += t; beat({ k: "thought", id: l.id, t }); } });
           await finish(r.ended, r.pace);
+          questionOver(chatId);
           break;
         } catch (e) {
           if (e instanceof TooLong && squeeze > 0.3 && !out) { squeeze *= 0.6; continue; }
@@ -169,9 +172,10 @@ export function ask(chatId: string, a: Ask): Job {
   async function fitted(awake: Awake, words: (base: Source[], alone: boolean) => string, before: ChatLine[], q: ChatLine, sources: Source[], squeeze: number): Promise<Line[]> {
     const spare = Math.min(2048, Math.floor(awake.tokens * 0.3));
     const pool = Math.floor((awake.tokens - spare) * squeeze);
+    const onDay = dated([...before, q], c.made);
     const eye = (l: ChatLine) => (awake.eyes ? (l.images?.length ?? 0) * 1100 : 0);
     const system = words(sources, true);
-    const need = (await count(awake, system)) + (await count(awake, q.text)) + eye(q) + 40;
+    const need = (await count(awake, system)) + (await count(awake, onDay(q, q.text))) + eye(q) + 40;
     if (need > pool) {
       const words = Math.floor((pool - (await count(awake, system))) * 0.7);
       throw new Trouble("too-long", `This question is too long for the model on this computer. It can hold about ${Math.max(200, Math.round(words / 100) * 100)} words here.`, "Make it shorter, or put the text in a file and ask about it in Files.");
@@ -180,7 +184,7 @@ export function ask(chatId: string, a: Ask): Job {
     // the whole chat, each piece where it was found. When that gets too much, the oldest questions lose their pieces, four at a time, so that the start does not change with every question
     const all = before.filter((l) => l.text), asked = all.filter((l) => l.role === "user").length;
     if (all.length && !chat(chatId).recap) for (let from = 0; ; from += 4) {
-      const { base, texts, last } = laidOut(all, q.text, sources, !!c.shelf, from), start = from >= asked ? system : words(base, false);
+      const { base, texts: plainTexts, last: plainLast } = laidOut(all, q.text, sources, !!c.shelf, from), texts = plainTexts.map((t, i) => onDay(all[i], t)), last = onDay(q, plainLast), start = from >= asked ? system : words(base, false);
       if ((await count(awake, [start, ...texts, last].join("\n"))) + all.reduce((n, l) => n + eye(l) + 8, 0) + eye(q) + 40 <= pool) return [{ role: "system", content: start }, ...all.map((l, i) => ({ role: l.role, content: content(l, texts[i]) })), { role: "user", content: content(q, last) }];
       if (from >= asked) break;
     }
@@ -188,7 +192,7 @@ export function ask(chatId: string, a: Ask): Job {
     const kept: ChatLine[] = [];
     for (const l of [...before].reverse()) {
       if (!l.text) continue;
-      const n = (await count(awake, l.text)) + eye(l) + 8;
+      const n = (await count(awake, onDay(l, l.text))) + eye(l) + 8;
       if (n > left - (before.length > 4 ? 500 : 0)) break;
       left -= n;
       kept.unshift(l);
@@ -216,17 +220,27 @@ export function ask(chatId: string, a: Ask): Job {
         beat({ k: "stage", text: "" });
       }
     }
-    return [{ role: "system", content: recap ? `${system}\n\nNotes from the earlier part of this conversation:\n${recap}` : system }, ...kept.map((l) => ({ role: l.role, content: content(l, l.text) })), { role: "user", content: content(q, q.text) }];
+    return [{ role: "system", content: recap ? `${system}\n\nNotes from the earlier part of this conversation:\n${recap}` : system }, ...kept.map((l) => ({ role: l.role, content: content(l, onDay(l, l.text)) })), { role: "user", content: content(q, onDay(q, q.text)) }];
   }
 }
 
+const day = (t: number) => new Date(t).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+
+/** The start of a chat names the day it began and never changes, so that nothing has to be read again tomorrow. The first question of each later day says what day it is. */
+export function dated(lines: Pick<ChatLine, "id" | "role" | "made">[], began: number): (l: { id: string }, text: string) => string {
+  const says = new Map<string, string>();
+  let at = day(began);
+  for (const l of lines) if (l.role === "user" && day(l.made) !== at) { at = day(l.made); says.set(l.id, `(It is ${at} now.)\n\n`); }
+  return (l, text) => (says.get(l.id) ?? "") + text;
+}
+
 /** `alone`: these pieces belong to the one question that follows, not to a chat that goes on. */
-export function systemText(own: string, who: ReturnType<typeof character> | null, sources: Source[], files: boolean, alone = true, spoken = false): string {
+export function systemText(own: string, who: ReturnType<typeof character> | null, sources: Source[], files: boolean, alone = true, spoken = false, began = Date.now()): string {
   const p: string[] = [];
   if (who) p.push(portrait(who, memories(who.id).map((m) => m.text)));
   else p.push("You are Nefas, an AI that runs on this person's own computer. You are direct, honest and warm, like a blunt friend who knows a lot. Say what you really think, give reasons, and say so when you do not know. Write plain language. Use short paragraphs, and lists or tables only where they help.");
   p.push(HOUSE_RULES);
-  p.push(`Today is ${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`);
+  p.push(`Today is ${day(began)}.`);
   if (pref("words")) p.push(`What this person wants you to keep in mind:\n${pref("words")}`);
   if (spoken) p.push("You are talking out loud with this person. Answer the way people speak: one to four short sentences, no lists, no headings, no symbols, no code. If there is more to say, offer it in a few words.");
   if (own) p.push(`For this conversation:\n${own}`);

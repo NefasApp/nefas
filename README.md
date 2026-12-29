@@ -37,6 +37,8 @@ The models had their refusals taken out, so an adult question gets an answer and
   <img src="art/files-day.webp" alt="A question about a lease, the answer with its source, and page 4 of the PDF opened with the right lines marked" width="100%">
 </picture>
 
+**Come back to a chat.** When the model goes to sleep, what it has read is kept on your disk. Ask on tomorrow and it goes on where it was, instead of reading the whole chat again. [Measured](docs/speed.md#coming-back-to-a-chat), the first word came after 3 seconds and not after 28.
+
 **Hand over a job.** Every single change stands on a list before anything moves. It waits for your yes, and one press undoes it.
 
 <picture>
@@ -264,7 +266,7 @@ node app/dist/nefas.js
 | [`packages`](packages) | `nefas-sdk` and `nefas-mcp` |
 | [`relay`](relay) | Passes encrypted bytes between a phone and a computer |
 | [`web`](web) | nefas.app, with the page that phones open |
-| [`tests`](tests) | 156 quick tests with a stand-in for the engine, and more with a real model and real browsers |
+| [`tests`](tests) | 190 quick tests with a stand-in for the engine, and more with a real model and real browsers |
 
 You need Node 22.18 or newer and 8 GB of memory, on Mac, Windows or Linux. 16 GB is better. The npm package brings no other packages with it.
 

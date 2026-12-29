@@ -95,7 +95,8 @@ async function once(url: URL, trip: Trip): Promise<IncomingMessage> {
       method: trip.method ?? "GET",
       headers: { "user-agent": AGENT, accept: "*/*", ...trip.headers, ...(trip.body ? { "content-length": String(Buffer.byteLength(trip.body)) } : {}) },
       signal: trip.signal,
-      lookup: (_h, o, cb) => { (o as { all?: boolean }).all ? (cb as (e: null, a: typeof good) => void)(null, good) : cb(null, good[0].address, good[0].family); },
+      // answered a moment later, like a real lookup. Answered at once, a network that refuses at once (Wi-Fi off) fails before anybody listens, and that ended the whole program
+      lookup: (_h, o, cb) => { setImmediate(() => { (o as { all?: boolean }).all ? (cb as (e: null, a: typeof good) => void)(null, good) : cb(null, good[0].address, good[0].family); }); },
     }, done);
     r.setTimeout(trip.wait ?? 30_000, () => r.destroy(new Trouble("slow-internet", `${url.hostname} did not answer in time.`, "Check your connection and try again.", 504)));
     r.on("error", (e) => fail(e instanceof Trouble || e.name === "AbortError" ? e : new Trouble("no-internet", `The connection to ${url.hostname} broke.`, "Check that this computer is online and try again.", 502)));

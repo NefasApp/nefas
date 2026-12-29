@@ -11,6 +11,8 @@ export interface Prefs {
   relay: string;
   words: string;
   idleMinutes: number;
+  /** Gigabytes on disk for what the models have read in the chats. 0 switches it off. */
+  keepRead: number;
   memoryRoom: number;
   graphics: "auto" | "off";
   threads: number;
@@ -33,6 +35,7 @@ export const DEFAULTS: Prefs = {
   relay: "wss://nefas.app/relay",
   words: "",
   idleMinutes: 15,
+  keepRead: 4,
   memoryRoom: 0,
   graphics: "auto",
   threads: 0,
@@ -62,7 +65,7 @@ export function allPrefs(): Prefs {
 }
 
 const CHOICES: Partial<Record<keyof Prefs, readonly unknown[]>> = {
-  searchWith: ["tavily", "wikipedia", "searxng"], graphics: ["auto", "off"], hearing: ["english", "many"], theme: ["system", "light", "dark"],
+  searchWith: ["tavily", "wikipedia", "searxng"], graphics: ["auto", "off"], hearing: ["english", "many"], theme: ["system", "light", "dark"], keepRead: [0, 4, 20],
 };
 
 export function setPref<K extends keyof Prefs>(name: K, value: Prefs[K]): void {

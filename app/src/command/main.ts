@@ -63,8 +63,8 @@ async function open(): Promise<number> {
   for (const s of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(s, leave);
   await h.gone;
   const [{ inLine, rest }, { stopFinder }, { stopVoice }, { closeReader }, { endAll }] = await Promise.all([import("../brain/runner.ts"), import("../brain/meaning.ts"), import("../rooms/voice/voice.ts"), import("../rooms/files/desk.ts"), import("../base/run.ts")]);
-  // an answer that is being written is cut off, so that Ctrl+C is quick
-  await Promise.race([Promise.all([inLine(rest), stopFinder(), stopVoice()]), new Promise((ok) => setTimeout(ok, 1500))]);
+  // an answer that is being written is cut off, so that Ctrl+C is quick. What the model has read is put on disk first
+  await Promise.race([Promise.all([inLine(rest), stopFinder(), stopVoice()]), new Promise((ok) => setTimeout(ok, 5000))]);
   closeReader(); await endAll(); closeStore();
   if (process.env.NEFAS_QUIET_START !== "1") say("\n  Nefas has stopped.\n");
   process.exit(0);

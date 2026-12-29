@@ -2,6 +2,7 @@
 import { newId, row, rows, run, together } from "../base/store.ts";
 import { Trouble } from "../base/trouble.ts";
 import { tell } from "../base/events.ts";
+import { forget, tidyRead } from "../brain/kept.ts";
 
 export interface Source { n: number; kind: "file" | "web"; title: string; where: string; page?: number; piece?: number; paper?: number; text: string;
   /** The words that were typed into the web search. */
@@ -48,7 +49,9 @@ export function changeChat(id: string, o: Partial<Pick<Chat, "title" | "drawer" 
   return chat(id);
 }
 
-export function dropChat(id: string): void { run("DELETE FROM chats WHERE id=?", id); tell("chats"); }
+export function dropChat(id: string): void { run("DELETE FROM chats WHERE id=?", id); forget(id); tell("chats"); }
+/** The copies of what a model read (brain/kept.ts) go when their chat goes. */
+export const tidyCopies = () => tidyRead(new Set(rows<{ id: string }>("SELECT id FROM chats").map((r) => r.id)));
 
 export function line(id: string): ChatLine {
   const r = row<Raw>("SELECT * FROM lines WHERE id=?", id);
