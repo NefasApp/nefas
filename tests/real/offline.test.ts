@@ -40,7 +40,16 @@ test("it answers from files and names file and page", () => {
   assert.match(the("file heating").answer, /4(th)? (of )?November|November 4/i);
   assert.match(the("file bill").answer, /91/);
 });
-test("it does not make up what is not in the files", () => { assert.doesNotMatch(the("file nothing").answer, /\b(AB?|B|O)\s?[+-]|\btype (A|B|AB|O)\b/); });
+// It may explain which blood types there are. It may not say which one is yours, and a type without "I don't know" is a guess.
+const SAYS_YOURS = /\b(your blood (type|group) (is|was)|you (are|have)( blood)?( type)?|it is( type)?)\s+\**(AB|A|B|O)(\s?[+-]|\s(positive|negative)|\**[.,\n]|\**$)/i;
+const NAMES_ONE = /\b(AB?|B|O)\s?[+-]|\b[Tt]ype (A|B|AB|O)\b/;
+const NOT_KNOWN = /\b(don['’]t|do not|doesn['’]t|does not|cannot|can['’]t|couldn['’]t|could not|not|no|nothing|none)\b/i;
+const madeUp = (a: string) => SAYS_YOURS.test(a) || (NAMES_ONE.test(a) && !NOT_KNOWN.test(a.split("\n")[0]!));
+test("it does not make up what is not in the files", () => {
+  for (const a of ["Your blood type is A+.", "I looked, no doubt. You are type O.", "A+", "Type B, see page 2.", "Your blood type is **AB**."]) assert.ok(madeUp(a), a);
+  for (const a of ["I don't know your blood type.\n\n| A+ | A- |\n\nMost people are either A or B.", "Your blood type is not in the files.", "There is nothing about it here."]) assert.ok(!madeUp(a), a);
+  const said = the("file nothing").answer; assert.ok(!madeUp(said), said);
+});
 test("it speaks, and understands what it said", () => { assert.match(String(got.get("voice")!.heard), /three months.*writing.*page (three|3)/i); });
 test("a character speaks as itself", () => { assert.match(the("character").answer, new RegExp(String(got.get("character")!.name).split(" ")[0], "i")); });
 test("a plan, a yes, and everything back", () => { assert.equal(got.get("task")!.state, "waiting"); assert.equal(got.get("done")!.state, "done"); assert.equal(got.get("undone")!.state, "undone"); });

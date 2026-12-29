@@ -198,7 +198,7 @@ test("the wallet is asked once: a pass is renewed without signing, and ends when
   assert.equal(asked.length, 0, "a fresh pass needs no question to Solana");
   const x = new Holder({ mint: MINT, amount: "1,000.5" }, "s", ["http://x"], solana), room = host.phoneState().room!, day = 86400_000, pass = quiet("pass")!;
   assert.equal(await x.renew(pass, createHash("sha256").digest("hex").slice(0, 32)), null, "a pass of another computer");
-  assert.equal(await x.renew(pass.slice(0, -2) + "AA", room), null, "a changed pass");
+  assert.equal(await x.renew(pass.slice(0, -4) + (pass.endsWith("AAAA") ? "BBBB" : "AAAA"), room), null, "a changed pass");
   assert.equal(await new Holder({ mint: MINT, amount: "1" }, "other", ["http://x"], solana).renew(pass, room), null);
   assert.notEqual((await x.renew(pass, room, Date.now() + 1.5 * day))!.pass, pass);
   solanaUp = false;
