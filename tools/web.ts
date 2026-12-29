@@ -17,9 +17,9 @@ if (![links.github, links.x].every((l) => /^https:\/\//.test(l)) || (links.buy &
 
 // ---- scripts, styles, server ----
 const browser = { bundle: true, platform: "browser" as const, target: ["es2020", "safari15"], minify: true, legalComments: "none" as const, logLevel: "warning" as const };
-await build({ ...browser, entryPoints: [join(web, "src/browser/site.js"), join(web, "src/browser/early.js"), join(web, "src/browser/wallet.ts")], format: "iife", outdir: site });
+await build({ ...browser, entryPoints: [join(web, "src/browser/site.js"), join(web, "src/browser/early.js"), join(web, "src/browser/wallet.ts"), join(web, "src/browser/fit.ts")], format: "iife", outdir: site });
 await build({ ...browser, entryPoints: [join(web, "style/site.css")], outdir: site, external: ["*.woff2"] });
-await build({ ...browser, target: ["es2022", "safari16"], entryPoints: { phone: join(web, "src/browser/phone.tsx") }, format: "esm", splitting: true, outdir: join(site, "app"), jsx: "automatic", jsxImportSource: "preact", loader: { ".woff": "empty", ".ttf": "empty", ".woff2": "file" }, assetNames: "fonts/[name]", chunkNames: "part-[hash]" });
+await build({ ...browser, target: ["es2022", "safari16"], entryPoints: { phone: join(web, "src/browser/phone.tsx"), inside: join(web, "src/browser/inside.tsx") }, format: "esm", splitting: true, outdir: join(site, "app"), jsx: "automatic", jsxImportSource: "preact", loader: { ".woff": "empty", ".ttf": "empty", ".woff2": "file" }, assetNames: "fonts/[name]", chunkNames: "part-[hash]" });
 await build({ ...browser, entryPoints: { ear: join(root, "app/ui/ear.worklet.js") }, format: "iife", outdir: site });
 await build({ entryPoints: { server: join(web, "src/main.ts") }, outdir: out, bundle: true, platform: "node", target: "node22.18", format: "esm", minifySyntax: true, legalComments: "none", logLevel: "warning", external: ["bufferutil", "utf-8-validate"], banner: { js: 'import { createRequire as nefasRequire } from "node:module"; const require = nefasRequire(import.meta.url);' } });
 for (const f of readdirSync(join(root, "app/ui/fonts"))) cpSync(join(root, "app/ui/fonts", f), join(site, "fonts", f));
@@ -46,7 +46,7 @@ function photo(tag: string): string {
 // ---- pages ----
 const all: string[] = [];
 function write(m: Meta, cls: string, page: string, body: string): void {
-  const html = top(m, v) + `<body data-page="${page}" class="${cls}">\n` + header(m, links) + body.trim() + "\n" + footer(links, v);
+  const html = top(m, v) + `<body data-page="${page}" class="${cls}">\n` + header(m, links) + body.trim() + "\n" + footer(links, v, m.name === "start" ? ["fit.js"] : []);
   if (/\sstyle="|<script>|\son\w+="/.test(html)) throw new Error(`${m.name}: no inline styles or scripts, the policy of the site forbids them`);
   mkdirSync(dirname(join(site, `${m.name}.html`)), { recursive: true }); writeFileSync(join(site, `${m.name}.html`), html); all.push(m.name);
 }
@@ -86,6 +86,12 @@ const small = (title: string, css: string, body: string, more = "") => `<!doctyp
 writeFileSync(join(site, "phone.html"), small("Nefas", v("app/phone.css"), `<body><div id="nefas"></div><script type="module" src="${v("app/phone.js")}"></script></body>`, '<meta name="apple-mobile-web-app-title" content="Nefas">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="theme-color" content="#0D0D0D">\n<link rel="apple-touch-icon" href="/icon-180.png">\n<link rel="manifest" href="/phone.webmanifest">\n'));
 mkdirSync(join(site, "phone"), { recursive: true });
 writeFileSync(join(site, "phone/wallet.html"), small("Nefas wallet check", v("app/phone.css"), `<body><div class="alone"><i class="beam"></i><div><span class="brand" role="img" aria-label="Nefas"><i class="mark"></i></span><h1 id="title">One moment.</h1><p id="says">Asking the relay what is needed.</p><div class="acts"><button type="button" class="btn btn-sun" id="go" hidden><span>Connect the wallet</span></button><a class="btn btn-sun" id="open" hidden><span>Open in Phantom</span></a></div></div></div><script src="${v("wallet.js")}" defer></script></body>`));
+
+// ---- the window itself, playing back a recording (tools/inside.ts makes it) ----
+cpSync(join(web, "inside/record.json"), join(site, "app/record.json"));
+const INSIDE = "Look inside Nefas before you install it. The real window, with answers a model on a laptop gave to real questions, about real files.";
+writeFileSync(join(site, "inside.html"), small("Look inside Nefas.", v("app/inside.css"), `<body><h1 class="unseen">Look inside Nefas</h1><div id="nefas" data-record="${v("app/record.json")}"><noscript>This page needs JavaScript.</noscript></div><script type="module" src="${v("app/inside.js")}"></script></body>`, `<meta name="description" content="${INSIDE}">\n<meta property="og:title" content="Look inside Nefas.">\n<meta property="og:description" content="${INSIDE}">\n<meta property="og:image" content="https://nefas.app/photos/hero-day-1600.jpg">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="canonical" href="https://nefas.app/inside">\n`).replace('<meta name="robots" content="noindex">\n', ""));
+all.push("inside");
 
 // ---- updates and what search engines want ----
 const text = readFileSync(join(web, "updates.json"), "utf8"), updates = readUpdates(text);

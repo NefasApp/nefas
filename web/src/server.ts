@@ -89,7 +89,7 @@ export function createSite(o: SiteOptions) {
     if (path === "/relay" || path.startsWith("/relay/")) return own ? void own.server.emit("request", q, r) : void hand(q, r);
     if (path === "/updates.xml") { r.writeHead(200, { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "no-cache" }); r.end(q.method === "HEAD" ? undefined : feed()); return; }
     if (path === "/health") { r.writeHead(200, { "content-type": "text/plain" }); r.end("ok"); return; }
-    for (const [k, v] of Object.entries(HEAD(host, path === "/phone"))) r.setHeader(k, v);
+    for (const [k, v] of Object.entries(HEAD(host, path === "/phone" || path === "/inside"))) r.setHeader(k, v);
     if (o.hidden) r.setHeader("x-robots-tag", "noindex, nofollow");
     if (q.method !== "GET" && q.method !== "HEAD") { r.writeHead(405, { allow: "GET, HEAD" }); r.end(); return; }
     const to = path.length > 1 && path.endsWith("/") ? path.replace(/\/+$/, "") : /\.html$/.test(path) ? path.replace(/(\/index)?\.html$/, "") || "/" : null;

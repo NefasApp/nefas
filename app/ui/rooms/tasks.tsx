@@ -1,7 +1,7 @@
 // The workshop: say what should be done, read every change, and only then say yes.
 import { useEffect, useState } from "preact/hooks";
 import { Button, Grow, Icon, Sure, Tool } from "../bits.tsx";
-import { tilde, attempt, go, many, oops, useShared, useTold, when } from "../state.ts";
+import { tilde, attempt, go, guide, many, oops, useShared, useTold, when } from "../state.ts";
 import { drop, get, post } from "../talk.ts";
 import type { Change, Task } from "../types.ts";
 import { PickFolder } from "./files.tsx";
@@ -29,7 +29,7 @@ export function Tasks({ id }: { id: string | null }) {
       <form onSubmit={(e) => { e.preventDefault(); if (!folder) setPicking(true); else if (wish.trim()) void start(); }}>
         <button type="button" class="folderbox" onClick={() => setPicking(true)}><Icon is="folder" size={20} /><span><b>{folder ? base(folder) : "Pick the folder"}</b><small>{tilde(folder) || "It works inside this folder and nowhere else"}</small></span><Icon is="right" size={16} /></button>
         <label class="field"><span>What should be done with it?</span><Grow rows={3} most={10} value={wish} set={setWish} maxLength={4000} placeholder={WISHES[0]} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} /></label>
-        <ul class="firsts">{WISHES.map((w) => <li key={w}><button type="button" onClick={() => setWish(w)}>{w}<Icon is="up" size={16} /></button></li>)}</ul>
+        <ul class="firsts">{(guide.on?.wishes(folder) ?? WISHES).map((w) => <li key={w}><button type="button" onClick={() => setWish(w)}>{w}<Icon is="up" size={16} /></button></li>)}</ul>
         <div class="acts"><Button kind="sun" type="submit" busy={busy} disabled={!folder || !wish.trim() || !h.models.some((m) => m.here)}>Write the plan</Button><span class="hush">{h.models.some((m) => m.here) ? "Looking and planning changes nothing." : "Get a model in Settings first."}</span></div>
       </form></div></div></section>
     : t && <section class="middle"><div class="scroll"><div class="wide-lane">

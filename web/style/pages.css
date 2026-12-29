@@ -340,3 +340,36 @@ html[data-theme="dark"] .sect.dk .win,html[data-theme="dark"] .sect.dk .scr{--le
 @media (max-width:1100px){.tk-row .two.even{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){.phead>.pane-deco{opacity:.3}}
 .post-hero img{inset:-10% -3%;height:120%}
+
+/* will it run on your computer */
+.fit-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 80px;align-items:end}
+.fit-top h2{max-width:9em}
+.fitter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:80px;margin-top:64px;align-items:start}
+.fit-asks{display:grid;gap:32px}
+.fitter fieldset{border:0;margin:0;padding:0;min-width:0}
+.fitter fieldset[hidden]{display:none}
+.fitter legend{padding:0;margin-bottom:12px;font:700 18px/1.2 var(--display)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;inset:0;opacity:0;margin:0;pointer-events:none}
+.opts span{display:block;padding:11px 17px;font-size:17px;line-height:1.3;box-shadow:inset 0 0 0 1px rgba(246,246,246,.34);transition:background-color .25s,color .25s}
+.opts label:hover span{box-shadow:inset 0 0 0 1px var(--chalk)}
+.opts input:checked+span{background:var(--chalk);color:#0A0A0A;font-weight:600}
+.opts input:focus-visible+span{outline:2px solid var(--chalk);outline-offset:3px}
+.fit-note{color:var(--chalk-2);font-size:16px;max-width:30em}
+.fit-says{border-top:1.5px solid var(--chalk);padding-top:22px}
+.fit-lead{color:var(--chalk-2)}
+.fit-says h3{font-size:clamp(40px,4.6vw,66px);line-height:1;letter-spacing:-.025em;margin:8px 0 14px}
+.fit-why{font-size:19px;max-width:27em;min-height:3em}
+.fit-list{margin-top:22px;font-size:17px}
+.fit-list li{display:grid;grid-template-columns:minmax(0,1fr) 88px 116px;gap:16px;padding:11px 0;border-top:1px solid rgba(246,246,246,.2);transition:opacity .3s}
+.fit-list b{font-family:var(--display)}
+.fit-list span{font-variant-numeric:tabular-nums;color:var(--chalk-2)}
+.fit-list em{font-style:normal}
+.fit-list .slow em{color:var(--chalk-2)}
+.fit-list .too-big,.fit-list .no-room{opacity:.42}
+.fit-list .on{background:var(--chalk);color:#0A0A0A;margin:0 -14px;padding:11px 14px;opacity:1}
+.fit-list .on span{color:inherit}
+.fit-more{margin-top:22px;color:var(--chalk-2);font-size:16.5px}
+@media (max-width:1000px){.fit-top,.fitter{grid-template-columns:1fr}.fitter{gap:52px;margin-top:44px}}
+@media (max-width:520px){.fit-list li{grid-template-columns:minmax(0,1fr) 66px 98px;gap:10px;font-size:16px}.opts span{padding:10px 14px;font-size:16px}}

@@ -106,3 +106,16 @@ test("a huge page takes no time", () => {
   marks(text, { from: 700_000, to: 701_000 }, { question: "Who pays?", answer: "The fox pays 3 dollars. ".repeat(300), n: 1 });
   assert.ok(performance.now() - t < 1000);
 });
+
+test("an answer that tells a whole section still marks the line each numbered sentence came from", () => {
+  const all = LEASE + "\n\n6.4 Notice may be given by letter or\nby email.";
+  const q = "How early do I have to give notice if I want to move out?";
+  const a = "You need to give two months' written notice before your move-out date, as stated in your rental agreement [1]. The notice is counted from the first day of the month after you give it. You can give it by letter or by email.";
+  assert.deepEqual(marked(all, q, a), ["6.1 The tenant may end this agreement\nby giving two months written notice."]);
+});
+
+test("when the line of the first numbered sentence is not found, the side points are not marked alone", () => {
+  const letter = "Your home insurance for Flat 2, 12 Sample Street runs out on 30 April 2025.\nWhat it covers\nYour belongings are covered up to 30,000 dollars against fire, theft and water damage.\nBicycles are covered up to 800 dollars when they are locked.\nWhat you pay yourself\nFor each claim you pay the first 150 dollars yourself.\nFor water damage from a machine that is older than ten years you pay the first 300 dollars.\nIf something happens\nTell us within 14 days.\nKeep the damaged things and take pictures of them.";
+  const a = "You pay the first 150 dollars yourself because your home insurance covers belongings up to 30,000 dollars against water damage [1]. Since the leak likely damaged items inside the dishwasher, check if those items are covered under your policy's specific terms for appliance-related water damage. If the damaged goods were in a machine older than ten years, your self-payable amount increases to 300 dollars instead [1]. Tell your insurer within 14 days and keep the wet items with photos as proof [1].";
+  assert.deepEqual(marked(letter, "The dishwasher leaked and my things are wet. What do I pay myself?", a), []);
+});

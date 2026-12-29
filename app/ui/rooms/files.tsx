@@ -1,9 +1,10 @@
 // The library: folders the person pointed at, what was read in them, and asking about them.
 import { useEffect, useState } from "preact/hooks";
 import { Button, Icon, Loading, Sheet, stopLoad, running, Sure, Tool } from "../bits.tsx";
-import { tilde, attempt, gb, go, many, oops, seen, useShared, useTold, when } from "../state.ts";
+import { tilde, attempt, gb, go, guide, many, oops, seen, useShared, useTold, when } from "../state.ts";
 import { drop, get, post } from "../talk.ts";
 import type { Paper, Reading, Shelf, Source } from "../types.ts";
+import { Asks } from "./ask.tsx";
 import { Reader } from "./reader.tsx";
 import { Composer, useConvo } from "./talk.tsx";
 
@@ -46,6 +47,7 @@ export function Files({ id }: { id: string | null }) {
     {at && <section class="middle"><div class="scroll"><div class="wide-lane">
       <header class="top"><div><h1>{at.name}</h1><p class="path">{tilde(at.path)}</p></div><div class="acts"><Button small icon="again" disabled={!!busy} onClick={attempt(() => post(`/shelves/${at.id}/read`))}>Read again</Button><Button small onClick={() => setBin(true)}>Take it off</Button></div></header>
       <Composer v={v} slot={`folder-${at.id}`} start={{ shelf: at.id }} says={`Ask about ${at.name}`} />
+      {guide.on && <Asks list={guide.on.asks({ shelf: at.id, character: null, said: [] })} ask={(text) => void v.send({ text }, { shelf: at.id }).catch(oops)} />}
       {busy && <div class="load"><div class="bar"><i style={{ transform: `scaleX(${r.all ? r.done / r.all : 0.02})` }} /></div><div class="load-n"><span>{r.state === "looking" ? "Looking through the folder" : <><b>{r.done.toLocaleString("en")}</b> of {many(r.all, "file")} read</>}</span><span>{r.file}</span></div></div>}
       {r?.state === "failed" && <div class="bad"><b>{r.what}</b><p>{r.next}</p></div>}
       {!d.finder.here && <div class="offer"><div><b>Find by meaning, not only by words</b><p>One small download of {gb(d.finder.bytes)}. Then "how do I get out of it" also finds "termination". It runs on this computer.</p></div>{running(fl) ? <div class="grow"><Loading l={fl} /><Button small onClick={() => stopLoad("finder")}>Stop</Button></div> : <Button kind="sun" small onClick={attempt(() => post("/finder"))}>Get it</Button>}</div>}

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Button, Copy, Grow, Icon, Img, Menu, Tool } from "../bits.tsx";
 import { Ear, micTrouble, Mouth } from "../ears.ts";
-import { go, many, nameOf, now, oops, savePrefs, set, toast, useShared, useTold } from "../state.ts";
+import { go, guide, many, nameOf, now, oops, savePrefs, set, toast, useShared, useTold } from "../state.ts";
 import { beats, data, get, isFar, plain, post, type Trouble } from "../talk.ts";
 import type { Beat, Chat, ChatLine, Source } from "../types.ts";
 import type { From } from "./reader.tsx";
@@ -167,7 +167,7 @@ export function Composer({ v, slot, start, says, second, setSecond, extra, autof
   };
   return <form class="composer" ref={box} onSubmit={(e) => { e.preventDefault(); send(); }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void add(e.dataTransfer?.files ?? []); }}>
     {pics.length > 0 && <div class="pics">{pics.map((p, i) => <span key={i}><img src={p} alt="" /><Tool icon="close" says="Take this picture away" onClick={() => setPics(pics.filter((_, k) => k !== i))} /></span>)}</div>}
-    <Grow value={text} set={setText} aria-label="Your question" placeholder={ear ? "Listening. Press the microphone again when you are done." : writing ? "Writing down what you said" : says ?? "Ask anything"} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover:hover)").matches) { e.preventDefault(); send(); } }} onPaste={(e) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length) { e.preventDefault(); void add(f); } }} />
+    <Grow value={text} set={setText} aria-label="Your question" placeholder={ear ? "Listening. Press the microphone again when you are done." : writing ? "Writing down what you said" : says ?? (guide.on ? "Press one of the questions" : "Ask anything")} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(hover:hover)").matches) { e.preventDefault(); send(); } }} onPaste={(e) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length) { e.preventDefault(); void add(f); } }} />
     <div class="below">
       <Menu says="Which model answers" class="who" up face={<><i class={`dot ${h.mood.state}`} />{mine?.name ?? "No model"}{second && ` and ${nameOf(second)}`}<Icon is="down" size={14} /></>}>{(shut) => <ModelMenu shut={shut} second={second} setSecond={setSecond} />}</Menu>
       <button type="button" class={`toggle${h.web ? " on" : ""}`} role="switch" aria-checked={h.web} title={h.web ? "Web search is on. Your search words leave this computer." : "Web search is off."} onClick={() => (isFar() ? toast("Web search is switched on the computer.", h.web ? "It is on now." : "It is off now.") : void savePrefs({ web: !h.web }).catch(oops))}><Icon is="web" size={16} />{h.web ? "Web search on" : "Web search off"}</button>
@@ -188,7 +188,7 @@ export function ModelMenu({ shut, second, setSecond }: { shut: () => void; secon
   return <>{here.map((m) => <button type="button" key={m.id} class={m.id === h.model ? "cur" : ""} onClick={() => use(m.id)}>{m.name}<small>{m.id === h.model ? "in use" : m.eyes ? "sees pictures" : ""}</small></button>)}
     {!here.length && <p>No model is here yet.</p>}
     {setSecond && here.length > 1 && <><hr /><p>Ask a second model as well</p>{here.filter((m) => m.id !== h.model).map((m) => <button type="button" key={m.id} class={second === m.id ? "cur" : ""} onClick={() => { shut(); setSecond(second === m.id ? "" : m.id); }}>{m.name}<small>{second === m.id ? "answers too" : ""}</small></button>)}</>}
-    {!isFar() && <><hr /><button type="button" onClick={() => { shut(); go("settings", "models"); }}>{here.length ? "Get another model" : "Get a model"}</button></>}</>;
+    {!isFar() && !guide.on && <><hr /><button type="button" onClick={() => { shut(); go("settings", "models"); }}>{here.length ? "Get another model" : "Get a model"}</button></>}</>;
 }
 export const countWords = (n: number) => many(n, "word");
 void Img;

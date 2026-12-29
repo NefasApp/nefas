@@ -77,13 +77,29 @@ export function claims(answer: string, n?: number): string[] {
   return out;
 }
 
+/** Only the sentences that carry the number of source `n` themselves. */
+export function naming(answer: string, n: number): string[] {
+  return answer.replace(/```[\s\S]*?(?:```|$)/g, "\n").split(/\n+/).flatMap((block) => block.replace(/([.!?])((?:\s*\[[\d\s,]+\])+)/g, "$2$1").split(/(?<=[.!?]["”’)]*)\s+(?=["“‘(]?[\p{Lu}\p{N}])/u))
+    .filter((s) => numbers(s).includes(n)).map((s) => s.replace(CITE, "").replace(/[*_`#>|]+/g, " ").replace(/\s+([.,!?])/g, "$1").trim()).filter((s) => /[\p{L}\p{N}]/u.test(s));
+}
+
 const NOTHING = /\b(?:not|no|nothing|cannot|can't|don't|doesn't|isn't|aren't|couldn't)\b[^.!?]{0,60}\b(?:mention(?:ed|s)?|list(?:ed|s)?|specif\w+|find|found|provided?|information|details?|stated?|say|see)\b/i;
 
 /** The lines of `text` that fit the question and the answer, or nothing when no line clearly does. `within` is the found
     piece when the text around it is known too, so that a sentence cut by the edge of a piece is still marked whole. */
 export function fitting(text: string, question: string, answer: string, n?: number, within: Span = { from: 0, to: text.length }): Span[] {
   // a page the answer does not name can still be the right one, but then the first sentences have to say so
-  const names = numbers(answer), said = claims(answer, n).slice(0, names.length && !names.includes(n!) ? 3 : 24);
+  const names = numbers(answer), said = claims(answer, n).slice(0, names.length && !names.includes(n!) ? 3 : 24), whole = closest(text, question, answer, said, within);
+  if (whole.length || n === undefined) return whole;
+  // An answer that tells a whole section fits too many of its lines, or no line well enough. Then each sentence that carries
+  // this number looks for its own line. It says where it comes from, so it may be a little further from the words there.
+  const each = naming(answer, n).map((s) => closest(text, question, s, [s], within, 0.55)), out: Span[] = [];
+  // the first of them is the answer itself: when its line is not found, marking only the side points would mislead
+  if (!each[0]?.length) return [];
+  for (const s of each.flat().sort((a, b) => a.from - b.from)) { const l = out.at(-1); if (l && s.from <= l.to) l.to = Math.max(l.to, s.to); else out.push({ ...s }); }
+  return out.length > 4 || out.reduce((k, s) => k + s.to - s.from, 0) > (within.to - within.from) * 0.6 ? [] : out;
+}
+function closest(text: string, question: string, answer: string, said: string[], within: Span, least = 0.81): Span[] {
   if (!said.length || NOTHING.test(said[0])) return [];
   const all = units(text).filter((u) => u.to > within.from && u.from < within.to), own = all.map((u) => terms(text.slice(u.from, u.to).replace(/^(?:\d+(?:\.\d+)+|\d+[.)])\s+/, ""))); // the number of a clause is not a number in it
   const df = new Map<string, number>();
@@ -130,7 +146,7 @@ export function fitting(text: string, question: string, answer: string, n?: numb
   const spoken = terms(answer), odd = own.map((o) => { const f = figures(o); return f.length > 0 && !f.some((w) => spoken.has(w)); });
   score.forEach((_, i) => { if (echo[i] && !goes(i)) score[i] = 0; else if (odd[i]) score[i] *= 0.65; });
   const top = Math.max(0, ...score);
-  if (top < 0.81) return []; // rather the whole piece than a wrong line
+  if (top < least) return []; // rather the whole piece than a wrong line
   const best = score.indexOf(top);
   // the first sentence of the answer names a number: then the lines with that number are the ones, and no others beside them
   const first = figures(terms(said[0])).filter((w) => !asked.has(w)), has = own.map((o) => first.some((w) => o.has(w)));

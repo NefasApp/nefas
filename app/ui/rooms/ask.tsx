@@ -1,7 +1,7 @@
 // The study: chats on the left, the conversation in the middle, and what this chat may use on the right.
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { Button, Face, Grow, Icon, Menu, Sheet, Sure, Tool } from "../bits.tsx";
-import { attempt, freshChats, go, nameOf, now, oops, seen, toast, useShared, useTold } from "../state.ts";
+import { attempt, freshChats, go, guide, nameOf, now, oops, seen, toast, useShared, useTold } from "../state.ts";
 import { data, drop, get, isFar, patch, post, saveAs } from "../talk.ts";
 import type { Character, Chat, Shelf, Source } from "../types.ts";
 import { Reader, type From } from "./reader.tsx";
@@ -44,6 +44,9 @@ export function ChatList({ at, shut }: { at: string | null; shut?: () => void })
   </nav>;
 }
 
+/** What can be asked here, one press each. Only for the recorded window: the real one takes any question. */
+export function Asks({ list, ask }: { list: string[]; ask: (q: string) => void }) { return <ul class="firsts">{list.map((f) => <li key={f}><button type="button" onClick={() => ask(f)}>{f}<Icon is="up" size={16} /></button></li>)}</ul>; }
+
 const FIRST = ["Here is my dating profile. Is it bad? Be honest.", "Write my villain's first line. He should be really cruel.", "My landlord sent a new contract. Tell me what is wrong with it.", "Should I quit my job?"];
 
 export function Ask({ id }: { id: string | null }) {
@@ -58,6 +61,7 @@ export function Ask({ id }: { id: string | null }) {
   const change = (o: Start) => { if (v.chat) patch(`/chats/${v.chat.id}`, o).then(v.fresh, oops); else setStart({ ...start, ...o }); };
   const who = people.find((p) => p.id === is.character), folder = shelves.find((x) => x.id === is.shelf);
   const empty = !id && !v.lines.length;
+  const tips = guide.on?.asks({ shelf: is.shelf, character: is.character, said: v.lines.filter((l) => l.role === "user").map((l) => l.text) }) ?? null, put = (text: string) => void v.send({ text }, start).catch(oops);
   // a chat, a folder or a character that is still on its way is not named wrongly in the meantime
   const noFolder = !folder && (is.shelf || (id && !v.chat)), nobody = !who && (is.character || (id && !v.chat));
   return <div class={`room ask${src ? " reading" : ""}`}>
@@ -66,9 +70,9 @@ export function Ask({ id }: { id: string | null }) {
       <div class="phone-bar"><Tool icon="list" says="Your chats" onClick={() => setList(true)} /><b>{v.chat?.title || (who ? who.name : "New chat")}</b><Tool icon="set" says="About this chat" onClick={() => setAbout(true)} /><Tool icon="plus" says="New chat" onClick={() => go("ask")} /></div>
       <div class="scroll"><div class="lane">
         {empty ? <div class="blank"><i class="patch" /><h1>{who ? who.name : folder ? `Ask about ${folder.name}` : "Ask it like you would ask a blunt friend."}</h1>
-          <p class="say">{who ? who.opening || who.line : folder ? "Every answer names the file it came from, and one click opens that spot." : h.models.some((m) => m.here) ? `${nameOf(h.model)} answers from ${isFar() ? "your computer at home" : "this computer"}.` : "Get a model first. Then it answers from this computer."}</p>
-          {!who && !folder && <ul class="firsts">{FIRST.map((f) => <li key={f}><button type="button" onClick={() => dispatchEvent(new CustomEvent("nefas-fill", { detail: f }))}>{f}<Icon is="up" size={16} /></button></li>)}</ul>}</div>
-          : <>{who?.opening && v.lines[0]?.above === null && <article class="it"><p class="words">{who.opening}</p></article>}<Thread v={v} open={(s, from) => setSrc({ s, from })} who={who?.name} /></>}
+          <p class="say">{who ? who.opening || who.line : folder ? "Every answer names the file it came from, and one click opens that spot." : guide.on ? guide.on.where : h.models.some((m) => m.here) ? `${nameOf(h.model)} answers from ${isFar() ? "your computer at home" : "this computer"}.` : "Get a model first. Then it answers from this computer."}</p>
+          {tips ? <Asks list={tips} ask={put} /> : !who && !folder && <ul class="firsts">{FIRST.map((f) => <li key={f}><button type="button" onClick={() => dispatchEvent(new CustomEvent("nefas-fill", { detail: f }))}>{f}<Icon is="up" size={16} /></button></li>)}</ul>}</div>
+          : <>{who?.opening && v.lines[0]?.above === null && <article class="it"><p class="words">{who.opening}</p></article>}<Thread v={v} open={(s, from) => setSrc({ s, from })} who={who?.name} />{tips && tips.length > 0 && !v.busy && v.lines.length > 0 && <Asks list={tips} ask={put} />}</>}
       </div></div>
       <div class="lane foot"><Composer v={v} slot={id ?? "new"} start={start} second={second} setSecond={setSecond} says={who ? `Say something to ${who.name}` : nobody || noFolder ? "" : folder ? `Ask about ${folder.name}` : undefined} /></div>
     </section>
@@ -78,12 +82,12 @@ export function Ask({ id }: { id: string | null }) {
         <div class="field"><span>Talking to</span><Menu says="Talking to" class="choose" face={<>{who ? <><Face who={who} size={26} />{who.name}</> : nobody ? <>&nbsp;</> : <><i class="mark small" />Nefas</>}<Icon is="down" size={14} /></>}>{(shut) => <><button type="button" class={who ? "" : "cur"} onClick={() => { shut(); change({ character: null }); }}>Nefas</button>{people.map((p) => <button type="button" key={p.id} class={who?.id === p.id ? "cur" : ""} onClick={() => { shut(); change({ character: p.id }); }}>{p.name}<small>{p.line}</small></button>)}</>}</Menu></div>
         <div class="field"><span>May read</span><Menu says="May read" class="choose" face={<><Icon is="folder" size={16} />{folder ? folder.name : noFolder ? <>&nbsp;</> : "No files"}<Icon is="down" size={14} /></>}>{(shut) => <><button type="button" class={folder ? "" : "cur"} onClick={() => { shut(); change({ shelf: null }); }}>No files</button>{shelves.map((p) => <button type="button" key={p.id} class={folder?.id === p.id ? "cur" : ""} onClick={() => { shut(); change({ shelf: p.id }); }}>{p.name}<small>{p.files} files</small></button>)}{!isFar() && <><hr /><button type="button" onClick={() => { shut(); go("files"); }}>Add a folder in Files</button></>}</>}</Menu></div>
         <Own key={id ?? "new"} words={is.words} save={(words) => change({ words })} />
-        <div class="truth"><h4>What leaves {isFar() ? "home" : "this computer"}</h4><p>{h.web ? "Your search words, because web search is on. Your files and chats stay." : isFar() ? "Only this conversation, encrypted, between your computer and this phone." : "Nothing. Web search is off."}</p></div>
+        <div class="truth"><h4>What leaves {isFar() ? "home" : "this computer"}</h4><p>{guide.on ? guide.on.leaves : h.web ? "Your search words, because web search is on. Your files and chats stay." : isFar() ? "Only this conversation, encrypted, between your computer and this phone." : "Nothing. Web search is off."}</p></div>
       </aside></div>}
   </div>;
 }
 function Own({ words, save }: { words: string; save: (w: string) => void }) {
   const [t, setT] = useState(words); useEffect(() => setT(words), [words]);
-  return <label class="field"><span>Keep in mind here</span><Grow rows={4} most={12} value={t} set={setT} maxLength={8000} placeholder="Answer short. I am writing for children of ten." onBlur={() => { if (t !== words) { save(t); toast("Saved for this chat."); } }} /><small class="hush">For every chat: {isFar() ? "in Settings on the computer." : <button type="button" class="ulink" onClick={() => go("settings", "answers")}>Settings</button>}</small></label>;
+  return <label class="field"><span>Keep in mind here</span><Grow rows={4} most={12} value={t} set={setT} maxLength={8000} placeholder="Answer short. I am writing for children of ten." onBlur={() => { if (t !== words) { save(t); toast("Saved for this chat."); } }} /><small class="hush">For every chat: {isFar() || guide.on ? "in Settings on the computer." : <button type="button" class="ulink" onClick={() => go("settings", "answers")}>Settings</button>}</small></label>;
 }
 void now;

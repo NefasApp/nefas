@@ -100,22 +100,28 @@ Leave this window open while you use it.
   </div>
 </section>
 
-<section class="sect dk">
-  <div class="wrap spec">
-    <div>
-      <h2 class="rise">What computer you need.</h2>
-      <p class="lead rise fit-1">An ordinary Mac, Windows or Linux computer from the last few years, with Node.js 22.18 or newer. Memory decides how big a model you can run, and bigger models answer better. Nefas checks all of this for you when it starts.</p>
-      <p class="rise fit-32"><a class="ulink" href="/models">See all models on the shelf</a></p>
+<section class="sect dk" id="fit">
+  <div class="wrap">
+    <div class="fit-top">
+      <h2 class="rise">Will it run on your computer?</h2>
+      <p class="lead rise fit-1">Say what you have. The answer comes from the same rules Nefas uses when it starts, and it is worked out on this page, so nothing you pick is sent anywhere.</p>
     </div>
-    <table class="tbl rise fit-4">
-      <thead><tr><th>Memory</th><th>What runs</th><th class="hide-s">How it feels</th><th>Free space</th></tr></thead>
-      <tbody>
-        <tr><td>8 GB</td><td>A small model, like {{model:qwen3.5-4b:name}}</td><td class="dim hide-s">Quick, short answers. Fine for everyday questions.</td><td class="dim">About 5 GB</td></tr>
-        <tr><td>16 GB</td><td>A middle model, like {{model:qwen3.5-9b:name}}</td><td class="dim hide-s">The everyday choice. Good writing and reasoning.</td><td class="dim">About 8 GB</td></tr>
-        <tr><td>24 GB</td><td>A bigger model, like {{model:gemma-4-12b:name}}</td><td class="dim hide-s">Better at long texts and careful thinking.</td><td class="dim">About 10 GB</td></tr>
-        <tr><td>32 GB and up</td><td>{{model:gemma-4-26b:name}} and bigger ones</td><td class="dim hide-s">The best answers a home computer gives.</td><td class="dim">17 to 22 GB</td></tr>
-      </tbody>
-    </table>
+    <form class="fitter" id="fitter">
+      <div class="fit-asks">
+        <fieldset><legend>Computer</legend><div class="opts"><label><input type="radio" name="kind" value="apple"><span>Mac with an M chip</span></label><label><input type="radio" name="kind" value="intel"><span>Mac with Intel</span></label><label><input type="radio" name="kind" value="pc" checked><span>Windows or Linux</span></label></div></fieldset>
+        <fieldset><legend>Memory</legend><div class="opts"><label><input type="radio" name="memory" value="8"><span>8 GB</span></label><label><input type="radio" name="memory" value="16" checked><span>16 GB</span></label><label><input type="radio" name="memory" value="24"><span>24 GB</span></label><label><input type="radio" name="memory" value="32"><span>32 GB</span></label><label><input type="radio" name="memory" value="48"><span>48 GB</span></label><label><input type="radio" name="memory" value="64"><span>64 GB or more</span></label></div></fieldset>
+        <fieldset id="fit-card"><legend>Graphics card</legend><div class="opts"><label><input type="radio" name="card" value="0" checked><span>None, or not sure</span></label><label><input type="radio" name="card" value="6"><span>6 GB</span></label><label><input type="radio" name="card" value="8"><span>8 GB</span></label><label><input type="radio" name="card" value="12"><span>12 GB</span></label><label><input type="radio" name="card" value="16"><span>16 GB</span></label><label><input type="radio" name="card" value="24"><span>24 GB</span></label></div></fieldset>
+        <fieldset><legend>Free space on the disk</legend><div class="opts"><label><input type="radio" name="free" value="5"><span>5 GB</span></label><label><input type="radio" name="free" value="10"><span>10 GB</span></label><label><input type="radio" name="free" value="20"><span>20 GB</span></label><label><input type="radio" name="free" value="100" checked><span>More</span></label></div></fieldset>
+        <p class="fit-note" id="fit-note" hidden></p>
+      </div>
+      <div class="fit-says" aria-live="polite">
+        <p class="fit-lead" id="fit-lead">Nefas would suggest</p>
+        <h3 id="fit-name">{{model:qwen3.5-9b:name}}</h3>
+        <p class="fit-why" id="fit-why">One download of {{model:qwen3.5-9b:size}}, then it works without internet.</p>
+        <ul class="fit-list" id="fit-list"></ul>
+        <p class="fit-more">Besides memory it needs Node.js 22.18 or newer. <a class="ulink" href="/models">What each model is good at</a></p>
+      </div>
+    </form>
   </div>
 </section>
 

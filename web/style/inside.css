@@ -1,0 +1,20 @@
+/* What only nefas.app/inside has on top of the app's own style: a line that says what this is. */
+body{display:grid}
+#nefas{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.strip{display:flex;align-items:center;gap:20px;min-height:52px;padding:7px 14px 7px 22px;background:#0A0A0A;color:#F6F6F6;font-size:15.5px;line-height:1.3}
+html[data-theme="dark"] .strip{background:#F4F4F4;color:#0A0A0A}
+.strip .home{font:700 17px/1 var(--display);text-decoration:none;flex:none}
+.strip p{flex:1;min-width:0}
+.strip span{opacity:.72}
+.strip button{display:inline-flex;align-items:center;height:36px;gap:12px;padding:0 12px;box-shadow:inset 0 0 0 1px currentColor;flex:none}
+.strip code{font:500 15px/1 var(--mono)}
+.strip i{font-style:normal;font-size:14px;opacity:.72;min-width:3.4em;text-align:right}
+.strip .start{display:inline-flex;align-items:center;height:36px;padding:0 16px;background:#F6F6F6;color:#0A0A0A;font:600 15.5px/1 var(--display);text-decoration:none;flex:none}
+html[data-theme="dark"] .strip .start{background:#0A0A0A;color:#F6F6F6}
+/* there is no microphone and no picture to hand over here */
+.composer .below>.tool,.reader .acts .btn,.it footer .tool[title="Read it aloud"]{display:none}
+.wide-lane>.firsts{margin-top:-8px}
+.thread+.firsts{margin:0 0 34px}
+.blank{min-height:calc(100dvh - 382px)}
+@media (max-width:900px){.strip{gap:12px;padding:8px 14px;font-size:14.5px}.strip span,.strip button{display:none}.blank{min-height:0}}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

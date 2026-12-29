@@ -17,6 +17,10 @@ export const tilde = (path: string): string => { const u = now.house?.user; retu
 /** The folders and characters as they were last seen, so that a room does not start with "No files" and correct itself. */
 export const seen: { shelves: Pick<Shelf, "id" | "name" | "files">[]; people: Pick<Character, "id" | "name" | "line" | "opening">[] } = { shelves: [], people: [] };
 
+/** nefas.app/inside shows this same window with recorded answers. There the window offers what it has an answer to, and says what it is. */
+export interface Guide { asks: (at: { shelf: string | null; character: string | null; said: string[] }) => string[]; wishes: (folder: string) => string[]; where: string; leaves: string; chip: string }
+export const guide: { on: Guide | null } = { on: null };
+
 // ---- where we are: #/ask/<chat> ----
 export const go = (...way: (string | null | undefined)[]) => { location.hash = `#/${way.filter(Boolean).map((w) => encodeURIComponent(w!)).join("/")}`; };
 const readWay = () => { const w = location.hash.startsWith("#/") ? location.hash.slice(2).split("/").filter(Boolean).map(decodeURIComponent) : []; set({ way: w.length ? w : ["ask"] }); };

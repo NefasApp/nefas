@@ -12,6 +12,7 @@ PORT=3000 node web/dist/server.js
 |---|---|
 | `pages/` | The pages. `<!--when holders-->` and the like show a part only while it is true |
 | `updates.json` | The posts of the Updates page. Each has a time (`at`, in UTC) and appears when it has come |
+| `inside/` | What `/inside` plays back: `record.json`, made by `node tools/inside.ts` with the real program and a real model, and the example papers it read |
 | `links.json` | GitHub, X, the place to buy and the token address, each in one line. `null` means: not there yet, and the page says so |
 | `photos/` | A day and a night file for each picture. Put a new file with the same name there and build again |
 | `src/` | The server, and what runs in the browser |
