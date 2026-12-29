@@ -216,6 +216,22 @@ A program with the token can ask. It cannot add folders, change settings or say 
 
 <br>
 
+## Roadmap
+
+What gets built next, in this order. The page with every part explained is [nefas.app/roadmap](https://nefas.app/roadmap).
+
+| | Part | What it is |
+|---|---|---|
+| 1 | Connect Nefas | A button any site or app can add, so it runs on the model on your own computer |
+| 2 | Rooms made by others | Anyone can build a room that touches only what you allow |
+| 3 | The Shelf | One place to find rooms and characters and add them |
+| 4 | The Uncensored Test | A public ranking of open models by refusing, lecturing and answering |
+| 5 | The first Nefas model | Our own open model on Hugging Face |
+| 6 | Agents that keep working | Long jobs, where file changes still wait for your yes |
+| 7 | Nefas Code | A coding agent in your own folder that shows every line first |
+| 8 | Join your computers | Two or three machines that hold one big model together |
+| 9 | Nefas without a terminal | Download it and double click it |
+
 ## The model shelf
 
 | Model | Download | Memory | For |
