@@ -5,7 +5,7 @@ import { tilde, attempt, freshHouse, gb, go, many, oops, savePrefs, toast, useSh
 import { data, drop, get, isFar, keepTicket, post, saveAs } from "../talk.ts";
 import { Models } from "./models.tsx";
 
-const PAGES = [["models", "Models"], ["answers", "Answers"], ["web", "Web search"], ["sound", "Voice and pictures"], ["data", "Your data"], ["code", "For your code"], ["about", "About"]] as const;
+const PAGES = [["models", "Models"], ["answers", "Answers"], ["web", "Web search"], ["sound", "Voice and pictures"], ["data", "Your data"], ["sites", "Websites"], ["code", "For your code"], ["about", "About"]] as const;
 
 export function Settings({ page }: { page: string | null }) {
   const at = PAGES.find(([p]) => p === page)?.[0] ?? "models", s = useShared(), p = s.house!.prefs, save = (o: Record<string, unknown>, says = "") => void savePrefs(o).then(() => says && toast(says)).catch(oops);
@@ -23,6 +23,7 @@ export function Settings({ page }: { page: string | null }) {
       {at === "web" && <Web />}
       {at === "sound" && <Sound />}
       {at === "data" && <Data />}
+      {at === "sites" && <Sites />}
       {at === "code" && <Code />}
       {at === "about" && <About />}
     </div></div></section></div>;
@@ -63,6 +64,12 @@ function Data() {
       <Item says="Clear leftovers" hint="Downloads that were stopped halfway, and scratch files."><Button small onClick={attempt(async () => { await post("/storage/tidy"); await load(); toast("Cleared."); })}>Clear</Button></Item>
       <Item says="Browsers that may open Nefas" hint="Each browser you opened Nefas in keeps its own ticket for 90 days. This ends all of them except this one."><Button small onClick={attempt(async () => { keepTicket((await post<{ token: string }>("/windows/close")).token); toast("Only this window is let in now."); })}>End the others</Button></Item>
       <Item says="Delete everything" hint="Chats, characters, memories, pictures, models and settings, all of it. Nefas then stops. This cannot be taken back.">{sure ? <form class="path-row" onSubmit={(e) => { e.preventDefault(); post("/everything/delete", { sure: typed.trim().toLowerCase() }).then(() => { document.documentElement.dataset.over = "yes"; dispatchEvent(new Event("nefas-over")); }, oops); }}><input autoFocus value={typed} onInput={(e) => setTyped(e.currentTarget.value)} placeholder="Type: delete everything" aria-label="Type: delete everything" /><Button small kind="sun" type="submit" disabled={typed.trim().toLowerCase() !== "delete everything"}>Delete</Button></form> : <Button small onClick={() => setSure(true)}>Delete everything</Button>}</Item></div></>;
+}
+function Sites() {
+  const [l, setL] = useState<{ id: string; origin: string; name: string; made: number; seen: number; asked: number }[] | null>(null), load = () => get<{ sites: NonNullable<typeof l> }>("/sites").then((x) => setL(x.sites)).catch(oops); useEffect(() => { void load(); }, []);
+  return <><header class="top"><div><h1>Websites</h1><p class="say">Sites you connected with the Connect Nefas button. They can ask your model while Nefas runs. They cannot see your chats, files, folders or settings.</p></div></header>
+    {l && <div class="setlist">{l.map((x) => <Item key={x.id} says={new URL(x.origin).host} hint={`${x.asked ? `Asked ${many(x.asked, "time")}, last ${when(x.seen)}` : "Has not asked anything yet"}. Connected ${when(x.made)}.`}><Button small onClick={attempt(async () => { await drop(`/sites/${x.id}`); await load(); toast(`${new URL(x.origin).host} is disconnected.`); })}>Disconnect</Button></Item>)}
+      {!l.length && <Item says="No website is connected" hint={<>Press Connect Nefas on a site that has the button. Try it on <a class="ulink" href="https://nefas.app/connect" target="_blank" rel="noopener noreferrer">nefas.app/connect</a>.</>} />}</div>}</>;
 }
 function Code() {
   const [t, setT] = useState<{ token: string; address: string } | null>(null), [show, setShow] = useState(false), h = useShared().house!; useEffect(() => { get<NonNullable<typeof t>>("/access-token").then(setT).catch(oops); }, []);

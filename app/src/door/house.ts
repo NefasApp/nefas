@@ -25,6 +25,7 @@ import * as tasks from "../rooms/tasks/tasks.ts";
 import * as voice from "../rooms/voice/voice.ts";
 import { door, given, need, num, orNull, Raw, strings, text, yesNo, type Call } from "./desk.ts";
 import { newToken, onlyThisWindow, readToken } from "./rules.ts";
+import { askFor, knows, letIn, originOf, sendAway, sites, stateFor } from "./sites.ts";
 import { VERSION } from "../version.ts";
 
 const PHONE = { phone: true };
@@ -224,6 +225,15 @@ door("GET /engines", () => [{ what: "Answers", name: "llama.cpp", ...ANSWERING, 
 door("GET /access-token", async () => ({ token: await readToken(), address: `http://localhost:${port}/v1` }));
 door("POST /access-token", async () => ({ token: await newToken(), address: `http://localhost:${port}/v1` }));
 door("POST /windows/close", () => ({ token: onlyThisWindow() }));
+
+// ---- websites with Connect Nefas: only this window can say yes, and take it back ----
+door("GET /sites", () => ({ sites: sites() }));
+door("GET /sites/one", async (c) => ({ known: !!knows(originOf(c.query.get("origin"), port)), ...(await stateFor()) }));
+door("POST /sites", async (c) => { const { key, site } = letIn(originOf(c.body.origin, port), c.body.name); return { key, id: site.id, ...(await stateFor()) }; });
+door("DELETE /sites/:id", (c) => { sendAway(c.v.id); return { ok: true }; });
+/** For browsers that keep a website away from this computer: the small window asks for the site. */
+door("POST /sites/ask", (c) => { const s = knows(originOf(c.body.origin, port)); if (!s) throw new Trouble("not-connected", "This site is not connected to Nefas.", "Press Connect Nefas again.", 401); return askFor(s, { ...c, body: (c.body.body && typeof c.body.body === "object" ? c.body.body : {}) as Record<string, unknown> }); });
+
 let bye: () => void = () => {};
 export const onGoodbye = (f: () => void) => { bye = f; };
 export async function deleteEverything(): Promise<void> {

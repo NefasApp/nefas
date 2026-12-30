@@ -45,6 +45,28 @@ test("start in the background, status, doctor, token, stop", async () => {
   assert.match((await nefas("stop")).out, /has stopped/); assert.equal((await nefas("status")).code, 1);
 });
 
+test("a newer version takes the place of an older one that still runs, and an older one never does", async () => {
+  const { DatabaseSync } = await import("node:sqlite"), note = join(home, "running.json"), says = (version: string) => { const r = JSON.parse(readFileSync(note, "utf8")); writeFileSync(note, JSON.stringify({ ...r, version })); return r.pid as number; };
+  const now = JSON.parse(readFileSync(join(repo, "app/package.json"), "utf8")).version, first = start("--port", String(port)); await heard(first, /#in=\S+/);
+  const pid = says("99.0.0"); assert.match((await nefas()).out, /#in=/); assert.equal(first.exitCode, null, "a newer one that runs is left alone");
+  // it is in the middle of something and nobody is there to say yes: it goes on, and the person hears why
+  const db = new DatabaseSync(join(home, "nefas.sqlite")); db.exec("PRAGMA busy_timeout=4000; INSERT INTO chats(id,title,made,changed) VALUES('c1','Kept',1,1); INSERT INTO lines(id,chat,role,text,state,made) VALUES('l1','c1','assistant','Half an','writing',1)");
+  says("0.1.3"); const busy = await nefas(); assert.match(busy.out, /Nefas 0\.1\.3 is still running, and it is working on an answer[\s\S]*keeps running[\s\S]*#in=/); assert.equal(first.exitCode, null);
+  db.exec("UPDATE lines SET state='done'"); db.close();
+  const gone = new Promise((ok) => first.on("exit", ok)), next = start("--port", String(port)), t = await heard(next, /#in=\S+/); await gone;
+  assert.match(t, new RegExp(`Nefas 0\\.1\\.3 has stopped, ${now.replaceAll(".", "\\.")} takes its place`)); assert.match(t, new RegExp(`localhost:${port}/`), "at the same address");
+  const r = JSON.parse(readFileSync(note, "utf8")); assert.equal(r.version, now); assert.notEqual(r.pid, pid);
+  const after = new DatabaseSync(join(home, "nefas.sqlite"), { readOnly: true }); assert.equal((after.prepare("SELECT text FROM lines").get() as { text: string }).text, "Half an"); after.close();
+  // the same from the background
+  says("0.1.3"); const end = new Promise((ok) => next.on("exit", ok)), b = await nefas("start", "--port", String(port)); await end; assert.equal(b.code, 0, b.out); assert.match(b.out, /takes its place[\s\S]*keeps running/); assert.equal(JSON.parse(readFileSync(note, "utf8")).version, now);
+  assert.match((await nefas("stop")).out, /has stopped/);
+});
+
+test("which version is newer", async () => {
+  const { newer } = await import("../app/src/command/takeover.ts");
+  for (const [a, b, more] of [["0.1.4", "0.1.3", 1], ["0.1.10", "0.1.9", 1], ["0.2.0", "0.1.99", 1], ["0.1.3", "0.1.4", -1], ["0.1.4", "0.1.4", 0]] as const) assert.equal(Math.sign(newer(a, b)), more, `${a} ${b}`);
+});
+
 test("a port that is taken: it takes the next one", async () => {
   const { createServer } = await import("node:net"), s = createServer(); await new Promise<void>((ok) => s.listen(port, "127.0.0.1", ok));
   const p = start("--port", String(port)), t = await heard(p, /#in=\S+/); assert.match(t, new RegExp(`localhost:${port + 1}/`));

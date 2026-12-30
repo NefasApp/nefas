@@ -1,6 +1,6 @@
 {
   "name": "nefas-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ask the Nefas on this computer from your own code.",
   "type": "module",
   "license": "Apache-2.0",
@@ -8,7 +8,7 @@
   "repository": { "type": "git", "url": "git+https://github.com/NefasApp/nefas.git", "directory": "packages/sdk" },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "./connect": { "types": "./dist/connect.d.ts", "default": "./dist/connect.js" } },
   "files": ["dist", "LICENSE", "NOTICES.md", "README.md"],
   "engines": { "node": ">=20" }
 }

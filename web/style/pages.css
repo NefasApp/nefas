@@ -261,6 +261,8 @@ html.shelf-live .shelf-info>div.on{display:grid;animation:fadeUp .45s var(--ease
   .tbl th{font-size:15px;padding-right:10px;white-space:normal}
   .tbl td{padding:14px 10px 14px 0}
   .tbl td:first-child{font-size:17px;white-space:normal}
+  .prose :not(pre)>code{white-space:normal;overflow-wrap:anywhere}
+  .prose .tbl code{font-size:.86em}
   .tbl .hide-s{display:none}
   .shelf{height:auto;display:grid;gap:8px;border-bottom:0;padding:0;border-top:8px solid var(--ink);padding-top:14px}
   .slab{height:auto;flex-direction:row;align-items:center;padding:16px}

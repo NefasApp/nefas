@@ -17,7 +17,8 @@ import { note } from "../brain/engine.ts";
 import { go, Raw, type Out } from "./desk.ts";
 import { tidyCopies } from "../rooms/chats.ts";
 import { deleteEverything, houseAt, onGoodbye } from "./house.ts";
-import { bearer, enter, isCode, isWindow, newCode, readToken, rightPlace, same } from "./rules.ts";
+import { bearer, enter, isCode, isWindow, newCode, readToken, rightHost, rightPlace, same } from "./rules.ts";
+import { askFor, knows, SITE_BYTES, siteFor, stateFor } from "./sites.ts";
 import { Events, v1 } from "./v1.ts";
 import { VERSION } from "../version.ts";
 
@@ -77,6 +78,7 @@ export async function openHouse(): Promise<House> {
   async function visit(q: IncomingMessage, r: ServerResponse): Promise<void> {
     for (const [k, v] of Object.entries(HEADERS)) r.setHeader(k, v);
     const u = new URL(q.url ?? "/", address), path = u.pathname, code = path === "/v1" || path.startsWith("/v1/");
+    if (path.startsWith("/site/")) return visitSite(q, r, path);
     // somebody may click a link to Nefas on another site: that shows the empty page, and nothing more
     const page = q.method === "GET" && !code && !path.startsWith("/door/") && !path.startsWith("/hand/");
     if (page && q.headers["sec-fetch-mode"] === "navigate") rightPlace({ host: q.headers.host }, port); else rightPlace(q.headers, port);
@@ -84,7 +86,9 @@ export async function openHouse(): Promise<House> {
     r.on("close", () => { if (!r.writableFinished) ctl.abort(); });
 
     if (page) {
-      const f = files.get(path);
+      const f = files.get(path === "/connect" ? "/connect.html" : path);
+      // the small window that a site opens with Connect Nefas has to be able to answer that site. It shows a question and nothing of yours
+      if (path === "/connect") r.setHeader("cross-origin-opener-policy", "unsafe-none");
       if (!f) { r.writeHead(404, { "content-type": "text/plain; charset=utf-8" }); r.end(files.size ? "There is no page here." : "The window of Nefas is not built. Run: npm run build"); return; }
       r.writeHead(200, { "content-type": f.type, "content-length": f.data.length, ...(path.startsWith("/fonts/") ? { "cache-control": "max-age=604800" } : {}) });
       r.end(f.data);
@@ -108,6 +112,23 @@ export async function openHouse(): Promise<House> {
     if (!isWindow(t)) throw new Trouble("no-window", "This window has not been let in.", 'Type "npx nefas" in the terminal. It opens Nefas for you.', 401);
     const { body, bytes } = await take(q);
     return give(r, await go({ method: q.method ?? "GET", path: path.slice(5), query: u.searchParams, body, bytes, signal: ctl.signal, from: "window" }), ctl.signal);
+  }
+
+  /** The one door for other websites. A site nobody said yes to gets the same bare no as before, without a word it could read. */
+  async function visitSite(q: IncomingMessage, r: ServerResponse, path: string): Promise<void> {
+    rightHost(q.headers, port);
+    const origin = q.headers.origin ?? "";
+    if (!origin || !knows(origin)) throw new Trouble("wrong-origin", "Another website asked for this, so Nefas said no.", "", 403);
+    r.setHeader("access-control-allow-origin", origin); r.setHeader("vary", "origin"); r.setHeader("cross-origin-resource-policy", "cross-origin");
+    if (q.method === "OPTIONS") {
+      r.writeHead(204, { "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "authorization, content-type", "access-control-max-age": "600", ...(q.headers["access-control-request-private-network"] ? { "access-control-allow-private-network": "true" } : {}) });
+      r.end(); return;
+    }
+    const site = siteFor(q.headers, bearer(q.headers)), ctl = new AbortController();
+    r.on("close", () => { if (!r.writableFinished) ctl.abort(); });
+    if (q.method === "GET" && path === "/site/state") return json(r, await stateFor());
+    if (q.method === "POST" && path === "/site/chat") { const { body } = await take(q, SITE_BYTES); return give(r, await askFor(site, { method: "POST", path, query: new URLSearchParams(), body, bytes: null, signal: ctl.signal, from: "code", v: {} }), ctl.signal); }
+    throw new Trouble("no-door", "There is nothing at that address.", "", 404);
   }
 }
 
@@ -135,11 +156,11 @@ function trouble(r: ServerResponse, e: unknown, code: boolean): void {
   json(r, code ? { error: { message: `${p.what} ${p.next}`.trim(), type: "nefas", code: p.code } } : p, status);
 }
 
-async function take(q: IncomingMessage): Promise<{ body: Record<string, unknown>; bytes: Buffer | null }> {
+async function take(q: IncomingMessage, most = 120_000_000): Promise<{ body: Record<string, unknown>; bytes: Buffer | null }> {
   if (q.method === "GET" || q.method === "HEAD") return { body: {}, bytes: null };
   const kind = (q.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase(), raw = /^(audio\/wav|image\/(png|jpeg|webp)|application\/octet-stream)$/.test(kind), parts: Buffer[] = [];
   let n = 0;
-  for await (const c of q) { n += (c as Buffer).length; if (n > 120_000_000) { q.destroy(); throw new Trouble("too-big", "That is too big.", "Send it in parts.", 413); } parts.push(c as Buffer); }
+  for await (const c of q) { n += (c as Buffer).length; if (n > most) { q.destroy(); throw new Trouble("too-big", "That is too big.", "Send it in parts.", 413); } parts.push(c as Buffer); }
   if (!n) return { body: {}, bytes: null };
   if (raw) return { body: {}, bytes: Buffer.concat(parts) };
   // a form on another site can only send forms and plain text, never this type

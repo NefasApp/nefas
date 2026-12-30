@@ -189,5 +189,5 @@ Errors look like `{"error": {"code": "...", "message": "..."}}`.
 
 - **One at a time.** There is one model in memory, so questions wait in line behind each other.
 - **Not reachable from other computers.** Nefas listens on `127.0.0.1` and has no setting to change that.
-- **Web pages cannot call it.** Requests with a foreign `Origin` are turned away, also with the right token.
+- **Web pages cannot call it.** Requests with a foreign `Origin` are turned away, also with the right token. For a site there is [Connect Nefas](connect.md), where the person says yes first.
 - **Web search** only works for code while it is switched on in Nefas.

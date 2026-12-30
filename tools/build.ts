@@ -19,14 +19,16 @@ if (want("app")) {
   if (!js.startsWith("#!")) writeFileSync(at("app/dist/nefas.js"), `#!/usr/bin/env node\n${js}`);
   await build({ ...window, entryPoints: [at("app/ui/main.tsx")], outdir: at("app/dist/ui") });
   await build({ ...window, splitting: false, entryPoints: { ear: at("app/ui/ear.worklet.js"), early: at("app/ui/early.js") }, format: "iife", outdir: at("app/dist/ui") });
-  for (const f of ["index.html", "mark.svg"]) cpSync(at("app/ui", f), at("app/dist/ui", f));
+  await build({ ...window, splitting: false, entryPoints: [at("app/ui/connect.ts")], outdir: at("app/dist/ui") });
+  for (const f of ["index.html", "connect.html", "mark.svg"]) cpSync(at("app/ui", f), at("app/dist/ui", f));
   copyPapers("app");
 }
 if (want("sdk")) {
   rmSync(at("packages/sdk/dist"), { recursive: true, force: true });
   await build({ ...node, banner: {}, platform: "neutral", external: ["node:*"], target: "es2022", entryPoints: [at("packages/sdk/src/index.ts")], outfile: at("packages/sdk/dist/index.js") });
+  await build({ ...window, splitting: false, minify: false, minifySyntax: true, entryPoints: [at("packages/sdk/src/connect.ts")], outfile: at("packages/sdk/dist/connect.js") });
   // the types for people who write TypeScript
-  execFileSync(process.execPath, [at("node_modules/typescript/bin/tsc"), at("packages/sdk/src/index.ts"), "--declaration", "--emitDeclarationOnly", "--outDir", at("packages/sdk/dist"), "--target", "es2022", "--module", "nodenext", "--moduleResolution", "nodenext", "--lib", "es2023,dom", "--strict", "--skipLibCheck", "--types", "node", "--ignoreConfig"], { stdio: "inherit", cwd: at() });
+  execFileSync(process.execPath, [at("node_modules/typescript/bin/tsc"), at("packages/sdk/src/index.ts"), at("packages/sdk/src/connect.ts"), "--declaration", "--emitDeclarationOnly", "--outDir", at("packages/sdk/dist"), "--target", "es2022", "--module", "nodenext", "--moduleResolution", "nodenext", "--lib", "es2023,dom", "--strict", "--skipLibCheck", "--types", "node", "--ignoreConfig"], { stdio: "inherit", cwd: at() });
   copyPapers("packages/sdk");
 }
 if (want("mcp")) { rmSync(at("packages/mcp/dist"), { recursive: true, force: true }); await build({ ...node, banner: { js: `#!/usr/bin/env node\n${node.banner!.js}` }, entryPoints: [at("packages/mcp/src/main.ts")], outfile: at("packages/mcp/dist/nefas-mcp.js") }); copyPapers("packages/mcp"); }

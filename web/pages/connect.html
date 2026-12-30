@@ -1,0 +1,108 @@
+<!--page Connect Nefas. AI on your site, from the visitor's own computer. | One button that lets any site or app use the AI on the visitor's own computer. The visitor says yes, and there is no bill per question. | p-connect-->
+<main>
+<section class="phead duo cn-top">
+  <i class="pane-deco cn-pane" data-drift=".3"></i>
+  <div class="wrap">
+    <div>
+      <h1><span class="l"><span>Connect</span></span><span class="l"><span>Nefas.</span></span></h1>
+      <p class="lead">Like connect wallet, but for AI. Add one button to your site or app, and it runs on the model on your visitor's own computer. They say yes first. You get no bill for their questions.</p>
+      <div class="acts-row"><a class="btn btn-sun" href="#button"><span>Add the button</span></a><a class="btn btn-line" href="/start"><span>Get Nefas</span></a></div>
+    </div>
+    <div class="fig"><i class="shadow"></i>
+      <form class="win cn-try" id="try">
+        <div class="win-bar"><i class="sq"></i><b>Reply for me</b><span>A real one. Try it.</span></div>
+        <div class="cn-in">
+          <label for="msg">The message you got</label>
+          <textarea id="msg" rows="4" maxlength="4000">Hi! The rent goes up by 20 percent from next month. Please confirm today that this is fine with you.</textarea>
+          <label for="how">What you want to say</label>
+          <input id="how" maxlength="300" value="No. Ask where the contract allows that." autocomplete="off">
+          <div class="cn-row"><nefas-button name="Reply for me, on nefas.app"></nefas-button><button class="cn-go" id="go" type="submit" hidden>Write my reply</button></div>
+          <output id="out" for="msg how" hidden></output>
+          <p class="cn-note" id="note">The reply is written on your computer. This page does not keep or send what you type.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="sect dk">
+  <div class="wrap">
+    <h2 class="rise">What happens when somebody presses it.</h2>
+    <ol class="cn-steps rise fit-1">
+      <li><b>They press the button</b><p>A small window opens. It comes from the Nefas on their own computer, not from your site.</p></li>
+      <li><b>They say yes</b><p>The window shows your real address and what you may do. Nothing works before the yes.</p></li>
+      <li><b>Your site asks</b><p>The question goes to their computer, the model there answers, and the answer appears on your page.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sect tight">
+  <div class="wrap">
+    <div class="ref" id="button">
+      <div>
+        <h2>Add the button</h2>
+        <p>One line for the button and a few for what your app does with it. There is no account to make and nothing to pay.</p>
+        <p>The button tells people what is missing, connects again on the next visit where the browser allows it, and comes in black or white.</p>
+      </div>
+      <div>
+        <div class="codebox"><div class="cap"><b>A whole page</b><span>HTML</span></div>
+<pre data-code="html">&lt;nefas-button name="My app"&gt;&lt;/nefas-button&gt;
+&lt;p id="answer"&gt;&lt;/p&gt;
+
+&lt;script type="module"&gt;
+  import "https://nefas.app/connect.js"
+
+  const button = document.querySelector("nefas-button")
+  button.addEventListener("nefas-connect", async (event) =&gt; {
+    const nefas = event.detail
+    document.querySelector("#answer").textContent = await nefas.ask("Write one line that welcomes me.")
+  })
+&lt;/script&gt;</pre></div>
+      </div>
+    </div>
+    <div class="ref" id="own">
+      <div>
+        <h2>Or your own button</h2>
+        <p>The same thing from npm, for React, Vue or anything else. Add it with <code>npm install nefas-sdk</code>.</p>
+        <table class="tbl">
+          <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>connect()</td><td class="dim">Opens the window and waits for the yes</td></tr>
+            <tr><td>reconnect()</td><td class="dim">The connection from last time</td></tr>
+            <tr><td>nefas.ask()</td><td class="dim">The whole answer</td></tr>
+            <tr><td>nefas.stream()</td><td class="dim">The answer piece by piece</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="codebox"><div class="cap"><b>Piece by piece</b><span>JavaScript</span></div>
+<pre data-code="js">import { connect } from "nefas-sdk/connect"
+
+document.querySelector("#write").addEventListener("click", async () =&gt; {
+  const nefas = await connect({ name: "My app" })
+  const page = document.querySelector("#answer")
+  for await (const piece of nefas.stream("Write one line that welcomes me.")) page.textContent += piece
+})</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sect dk2">
+  <div class="wrap spec">
+    <div>
+      <h2 class="rise">What a site gets, and what it does not.</h2>
+      <p class="lead rise fit-1">The yes is for one site and one thing, asking a question.</p>
+      <p class="rise fit-54"><a class="btn btn-sun" href="/docs/connect"><span>Read the docs</span></a><a class="btn btn-line" href="{{github}}"><span>Code on GitHub</span></a></p>
+    </div>
+    <ul class="lines rise fit-4">
+      <li><b>It can ask</b><span>The model you picked answers. The site learns its name, and nothing about your computer.</span></li>
+      <li><b>It cannot look</b><span>Your chats, files, folders, characters and settings stay closed to it.</span></li>
+      <li><b>One address</b><span>The yes counts for the exact address you saw. Another site cannot use it.</span></li>
+      <li><b>Take it back</b><span>Settings, Websites. An answer that is being written stops too.</span></li>
+      <li><b>90 days</b><span>A site you stopped visiting loses the yes by itself.</span></li>
+      <li><b>What it sees</b><span>Like any website, it sees what you type there and the answers it gets.</span></li>
+    </ul>
+  </div>
+</section>
+</main>

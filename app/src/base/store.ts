@@ -62,6 +62,11 @@ const STEPS: string[] = [
 
   CREATE TABLE went_out (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, why TEXT NOT NULL, host TEXT NOT NULL, what TEXT NOT NULL);
   `,
+  `
+  CREATE TABLE sites (
+    id TEXT PRIMARY KEY, origin TEXT NOT NULL UNIQUE, name TEXT NOT NULL DEFAULT '', made INTEGER NOT NULL, seen INTEGER NOT NULL, asked INTEGER NOT NULL DEFAULT 0);
+  CREATE TABLE site_keys (print TEXT PRIMARY KEY, site TEXT NOT NULL REFERENCES sites(id) ON DELETE CASCADE, seen INTEGER NOT NULL);
+  `,
 ];
 
 let db: DatabaseSync | null = null;

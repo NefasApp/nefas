@@ -9,6 +9,7 @@ import { plain } from "../base/trouble.ts";
 import { VERSION } from "../version.ts";
 import { askLine, bold, dim, say, wrong } from "./talk.ts";
 import { hand, running } from "./running.ts";
+import { newer, takeOver } from "./takeover.ts";
 
 const HELP = `
   ${bold("nefas")}            start and open it in your browser
@@ -53,8 +54,9 @@ async function show(port: number, code: string): Promise<void> {
 }
 
 async function open(): Promise<number> {
-  const old = await running();
-  if (old) { await show(old.port, (await hand<{ code: string }>(old, "POST", "/hand/code")).code); return 0; }
+  const old = await running(), over = old && newer(VERSION, old.version) > 0 ? await takeOver(old) : "stays";
+  if (over === "stuck") return 1;
+  if (old && over === "stays") { await show(old.port, (await hand<{ code: string }>(old, "POST", "/hand/code")).code); return 0; }
   const { openHouse } = await import("../door/server.ts"), { newCode } = await import("../door/rules.ts");
   const h = await openHouse();
   if (process.env.NEFAS_QUIET_START !== "1") { await show(h.port, newCode()); say(`  Leave this window open while you use it. ${dim("Ctrl+C stops Nefas.")}\n`); }
@@ -71,7 +73,9 @@ async function open(): Promise<number> {
 }
 
 async function background(): Promise<number> {
-  if (!(await running())) {
+  const old = await running(), over = old && newer(VERSION, old.version) > 0 ? await takeOver(old) : "stays";
+  if (over === "stuck") return 1;
+  if (!old || over === "gone") {
     makePlaces();
     const log = openSync(places.log, "a", 0o600);
     const p = spawn(process.execPath, [...process.execArgv, process.argv[1]], { detached: true, stdio: ["ignore", log, log], windowsHide: true, env: { ...process.env, NEFAS_QUIET_START: "1" } });
@@ -99,10 +103,8 @@ async function stop(): Promise<number> {
 async function update(): Promise<number> {
   const d = await goOutJson<{ version: string }>("https://registry.npmjs.org/nefas/latest", { why: "look-up", what: "the newest version number of Nefas" });
   if (!/^\d+\.\d+\.\d+$/.test(d.version)) { wrong("The version list could not be read.", "Try again later."); return 1; }
-  const n = (v: string) => v.split(".").map(Number), [a, b] = [n(d.version), n(VERSION)];
-  const newer = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
   closeStore();
-  if (newer <= 0) { say(`\n  You have the newest version, ${VERSION}.\n`); return 0; }
+  if (newer(d.version, VERSION) <= 0) { say(`\n  You have the newest version, ${VERSION}.\n`); return 0; }
   const viaNpx = /[\\/]_npx[\\/]/.test(process.argv[1] ?? "");
   if (viaNpx) { say(`\n  Version ${d.version} is out, you have ${VERSION}. Get it with:\n\n  ${bold("npx nefas@latest")}\n`); return 0; }
   say(`\n  Bringing version ${d.version}.\n`);

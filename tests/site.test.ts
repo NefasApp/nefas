@@ -39,6 +39,12 @@ test("every page is there, small, and may run nothing from outside", { skip }, a
   assert.equal((await fetch(at + "/", { method: "POST", body: "x" })).status, 405);
 });
 
+test("the button for other sites can be loaded from anywhere, and only its own page may reach the visitor's Nefas", { skip }, async () => {
+  const { s, at } = await open(), js = await page(at, "/connect.js");
+  assert.equal(js.status, 200); assert.match(js.head.get("content-type")!, /javascript/); assert.equal(js.head.get("access-control-allow-origin"), "*"); assert.match(js.text, /nefas-button/); assert.match(js.text, /export\s*\{[^}]*\bconnect\b/);
+  for (const p of s.pages()) { const r = await page(at, p), own = p === "/connect"; assert.equal(/localhost/.test(r.head.get("content-security-policy")!), own, p); assert.equal(r.head.get("cross-origin-opener-policy"), own ? "same-origin-allow-popups" : "same-origin", p); assert.equal(r.head.get("access-control-allow-origin"), null, p); }
+});
+
 test("all links and files a page names are there", { skip }, async () => {
   const { s, at } = await open(), seen = new Set<string>();
   for (const p of s.pages()) for (const [, a, set] of (await page(at, p)).text.matchAll(/(?:href|src|data-src)="(\/[^"#]*)|srcset="([^"]+)"/g)) for (const f of set ? set.split(", ").map((x) => x.split(" ")[0]) : [a]) seen.add(f);
@@ -97,7 +103,7 @@ test("updates appear when their time has come", { skip }, async () => {
 });
 
 test("every sample on the site also stands in the docs, where a test runs it", { skip }, () => {
-  const flat = (t: string) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(), docs = flat(readFileSync(join(repo, "docs/code.md"), "utf8"));
+  const flat = (t: string) => t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(), docs = flat(["code", "connect"].map((d) => readFileSync(join(repo, `docs/${d}.md`), "utf8")).join("\n"));
   let n = 0;
   for (const f of readdirSync(join(repo, "web/pages"))) for (const [, c] of readFileSync(join(repo, "web/pages", f), "utf8").matchAll(/<pre[^>]*data-code="\w+"[^>]*>([\s\S]*?)<\/pre>/g)) { n++; assert.ok(docs.includes(flat(c)), `${f}: ${c.slice(0, 80)}`); }
   assert.ok(n >= 7);

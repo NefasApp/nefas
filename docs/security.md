@@ -7,8 +7,9 @@ Nobody from outside has audited Nefas. If you find a hole, please report it on G
 ## How it is built
 
 - **Only this computer.** The server listens on `127.0.0.1`. There is no setting to change that.
-- **Two tickets.** The window gets a ticket from an address that works once and that only the terminal prints. Your code uses the access token. Neither opens what the other one is for.
+- **Three tickets.** The window gets a ticket from an address that works once and that only the terminal prints. Your code uses the access token. A website you said yes to gets a ticket of its own. None of them opens what another one is for.
 - **Other websites are turned away.** Every request has to name the right address, and a request that comes from another page is refused even with the right ticket.
+- **A website gets in only with your yes**, in a window that Nefas draws and that shows the address your browser reports. Its ticket works from that one address and opens one thing, asking the model. See [Connect Nefas](connect.md).
 - **The window runs only its own code.** A strict content policy, no outside scripts, pictures or fonts. Answers are drawn as text, never as HTML.
 - **The engine is a program of its own.** If a model file breaks it, it ends, and Nefas goes on. On a Mac it runs in a box without internet.
 - **Files are read in a separate process** that may read, but not write and not start other programs.
@@ -23,6 +24,12 @@ Nobody from outside has audited Nefas. If you find a hole, please report it on G
 | A website in the next tab calls Nefas, from `localhost`, `127.0.0.1` and another name: reading, blind requests, forms, frames, scripts, sockets, pop-ups | Every way blocked, nothing changed | `real/browser` |
 | A website points its own name at your computer (DNS rebinding) | Refused, because the address is not the right one | `door` |
 | A website that somehow has the access token | Refused, because it comes from another page | `door` |
+| A website asks before you said yes, or after you took it back | Refused, and the page cannot even read the answer | `connect` |
+| A website uses the ticket of another one, or comes from a subdomain, another port or without https | Refused | `connect`, `real/connect` |
+| A connected website reaches for chats, files, folders, settings, tasks, the web or another model | Those doors do not exist for it | `connect` |
+| A website calls itself something else, or puts code in its name | The real address stands above it, and the name is shown as plain letters | `real/connect` |
+| A website presses yes by itself, hides the question in a frame, or lets you double click into it | A script cannot press it, frames are refused, and yes wakes up only after the window has been in front for a moment | `real/connect` |
+| A connected website floods the model or never stops asking | Four questions at a time, and taking the yes back stops them in the middle | `connect` |
 | Path tricks to read other files through the server | Files are found by name in a list made at the start, so there is no path to play with | `door` |
 | An answer with scripts, frames, pictures from outside, `javascript:` links, or maths that hides one | Nothing ran and nothing was fetched | `real/browser` |
 | Folder and file names that are HTML | Shown as plain words | `real/browser` |
@@ -49,5 +56,6 @@ Nobody from outside has audited Nefas. If you find a hole, please report it on G
 - **Another program that runs under your name** can read your files, and so it can also read the folder of Nefas, with the chats and the access token. Nefas cannot protect you from a program you started yourself. Encrypting the disk protects a stolen computer.
 - **The window's ticket is kept by the browser** for this one address. A program that later listens at the same address on your computer could read it there. Settings, Your data, ends the tickets of all other browsers.
 - **On Windows and Linux the engine is not in a box.** It is a program of its own there, but it could reach the internet if a hostile model file took it over. Take models from people you have a reason to trust.
+- **A website you said yes to is still a website.** It sees what you type there and the answers it gets, and it can send them to its own server. It can also keep your model busy until you take the yes back.
 - **An answer can still talk you into something.** A page or a file can make a model say false things. Look at the sources.
 - **The phone page is a website.** See [phone](phone.md) for what that means.

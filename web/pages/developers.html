@@ -10,6 +10,24 @@
 
 <section class="sect tight fit-53">
   <div class="wrap">
+    <div class="ref" id="connect">
+      <div>
+        <h2>Connect Nefas</h2>
+        <p>One button for any site or app. Your visitor says yes, and your page asks the model on their own computer. There is no account to make and no bill for their questions.</p>
+        <p class="acts-row"><a class="btn btn-sun" href="/connect"><span>Try it</span></a><a class="btn btn-line" href="/docs/connect"><span>Read the docs</span></a></p>
+      </div>
+      <div>
+        <div class="codebox"><div class="cap"><b>Your own button</b><span>JavaScript</span></div>
+<pre data-code="js">import { connect } from "nefas-sdk/connect"
+
+document.querySelector("#write").addEventListener("click", async () =&gt; {
+  const nefas = await connect({ name: "My app" })
+  const page = document.querySelector("#answer")
+  for await (const piece of nefas.stream("Write one line that welcomes me.")) page.textContent += piece
+})</pre></div>
+      </div>
+    </div>
+
     <div class="ref" id="address">
       <div>
         <h2>Local address</h2>
@@ -107,7 +125,7 @@ for await (const e of nefas.stream("Write the toast.")) {
       <p class="rise fit-54"><a class="btn btn-sun" href="/docs/code"><span>Open the docs</span></a><a class="btn btn-line" href="{{github}}"><span>Code on GitHub</span></a></p>
     </div>
     <ul class="lines rise fit-4">
-      <li><b>The token</b><span>It keeps websites and strangers out. It stands in Settings, and a new one makes the old one useless.</span></li>
+      <li><b>The token</b><span>It keeps websites and strangers out. A site only gets in with Connect Nefas and your yes. It stands in Settings, and a new one makes the old one useless.</span></li>
       <li><b>Nefas must run</b><span>The address is there while Nefas is running, and gone when you stop it.</span></li>
       <li><b>Model names</b><span>Use the short name, like <code>qwen3.5-9b</code>. Leave it out and Nefas uses the model you picked.</span></li>
       <li><b>Speed</b><span>As fast as the computer it runs on. A bigger model answers better and slower.</span></li>

@@ -190,6 +190,24 @@ const task = await nefas.propose("Receipts", "Sort these files into folders by m
 for (const c of task.changes) console.log(c.do, c.from ?? "", c.to)
 ```
 
+### Connect Nefas
+
+A button for any site or app, like connect wallet but for AI. The visitor says yes in a window that their own Nefas opens, and the page asks the model on that computer. [Try it](https://nefas.app/connect), or [read how it works](docs/connect.md).
+
+```html
+<nefas-button name="My app"></nefas-button>
+
+<script type="module">
+  import "https://nefas.app/connect.js"
+
+  document.querySelector("nefas-button").addEventListener("nefas-connect", async (event) => {
+    console.log(await event.detail.ask("Write one line that welcomes me."))
+  })
+</script>
+```
+
+### MCP
+
 And any tool that speaks MCP gets five more: `ask`, `list_folders`, `ask_files`, `make_picture`, `run_task`.
 
 ```json
@@ -220,11 +238,11 @@ A program with the token can ask. It cannot add folders, change settings or say 
 
 ## Roadmap
 
-What gets built next, in this order. The page with every part explained is [nefas.app/roadmap](https://nefas.app/roadmap).
+What gets built, in this order. The first part is out. The page with every part explained is [nefas.app/roadmap](https://nefas.app/roadmap).
 
 | | Part | What it is |
 |---|---|---|
-| 1 | Connect Nefas | A button any site or app can add, so it runs on the model on your own computer |
+| 1 | [Connect Nefas](https://nefas.app/connect), out now | A button any site or app can add, so it runs on the model on your own computer |
 | 2 | Rooms made by others | Anyone can build a room that touches only what you allow |
 | 3 | The Shelf | One place to find rooms and characters and add them |
 | 4 | The Uncensored Test | A public ranking of open models by refusing, lecturing and answering |

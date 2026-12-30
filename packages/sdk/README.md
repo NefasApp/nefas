@@ -20,6 +20,19 @@ It finds the address and the access token of the running Nefas by itself. If Nef
 | `propose(folder, wish)` | A plan. Nothing changes until somebody says yes in the Nefas window |
 | `models()`, `folders()`, `task(id)`, `events()` | What is there, and what is happening |
 
+## In a website
+
+`nefas-sdk/connect` lets a page ask the Nefas of its visitor, after the visitor said yes. Call `connect()` from a click.
+
+```js
+import { connect } from "nefas-sdk/connect"
+
+const nefas = await connect({ name: "My app" })
+for await (const piece of nefas.stream("Write one line that welcomes me.")) page.textContent += piece
+```
+
+There is a finished button too, `<nefas-button>`. Everything about it is at [nefas.app/docs/connect](https://nefas.app/docs/connect).
+
 Errors are a `NefasError` with a `code` and a sentence that says what to do.
 
 More at [nefas.app/docs](https://nefas.app/docs). Apache-2.0.

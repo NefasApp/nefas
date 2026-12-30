@@ -12,9 +12,13 @@ export const same = (a: string, b: string) => timingSafeEqual(createHash("sha256
 export const bearer = (h: IncomingHttpHeaders) => h.authorization?.match(/^Bearer ([\w.-]{10,200})$/i)?.[1] ?? "";
 
 /** A website can point its own name at 127.0.0.1. Its name then stands in Host, and it stops here. */
-export function rightPlace(h: IncomingHttpHeaders, port: number): void {
+export function rightHost(h: IncomingHttpHeaders, port: number): string[] {
   const mine = [`localhost:${port}`, `127.0.0.1:${port}`];
   if (!h.host || !mine.includes(h.host.toLowerCase())) throw new Trouble("wrong-host", "Nefas only answers at its own local address.", `Open http://localhost:${port}`, 403);
+  return mine;
+}
+export function rightPlace(h: IncomingHttpHeaders, port: number): void {
+  const mine = rightHost(h, port);
   if (h.origin !== undefined && !mine.some((m) => h.origin === `http://${m}`)) throw new Trouble("wrong-origin", "Another website asked for this, so Nefas said no.", "", 403);
   const site = h["sec-fetch-site"];
   if (site !== undefined && site !== "same-origin" && site !== "none") throw new Trouble("wrong-origin", "Another website asked for this, so Nefas said no.", "", 403);

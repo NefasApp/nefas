@@ -32,7 +32,7 @@ async function which(name: unknown): Promise<string | null> {
 
 interface Chunk { choices?: { index?: number; delta?: { content?: string | null; [k: string]: unknown }; finish_reason?: string | null }[]; error?: { message?: string }; [k: string]: unknown }
 
-async function completions(c: Call): Promise<Out> {
+export async function completions(c: Call): Promise<Out> {
   const b = c.body, id = await which(b.model);
   if (!Array.isArray(b.messages) || !b.messages.length || b.messages.length > 2000) throw new Trouble("missing", '"messages" is missing.', "Send a list with at least one message.");
   const messages = b.messages as { role: string; content: unknown }[];

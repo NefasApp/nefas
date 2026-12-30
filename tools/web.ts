@@ -20,6 +20,9 @@ const browser = { bundle: true, platform: "browser" as const, target: ["es2020",
 await build({ ...browser, entryPoints: [join(web, "src/browser/site.js"), join(web, "src/browser/early.js"), join(web, "src/browser/wallet.ts"), join(web, "src/browser/fit.ts")], format: "iife", outdir: site });
 await build({ ...browser, entryPoints: [join(web, "style/site.css")], outdir: site, external: ["*.woff2"] });
 await build({ ...browser, target: ["es2022", "safari16"], entryPoints: { phone: join(web, "src/browser/phone.tsx"), inside: join(web, "src/browser/inside.tsx") }, format: "esm", splitting: true, outdir: join(site, "app"), jsx: "automatic", jsxImportSource: "preact", loader: { ".woff": "empty", ".ttf": "empty", ".woff2": "file" }, assetNames: "fonts/[name]", chunkNames: "part-[hash]" });
+// the button for other sites: https://nefas.app/connect.js, and the page that shows it working
+await build({ ...browser, target: ["es2022", "safari16.4"], entryPoints: { connect: join(root, "packages/sdk/src/connect.ts") }, format: "esm", outdir: site });
+await build({ ...browser, target: ["es2022", "safari16.4"], entryPoints: [join(web, "src/browser/try.ts")], format: "iife", outdir: site });
 await build({ ...browser, entryPoints: { ear: join(root, "app/ui/ear.worklet.js") }, format: "iife", outdir: site });
 await build({ entryPoints: { server: join(web, "src/main.ts") }, outdir: out, bundle: true, platform: "node", target: "node22.18", format: "esm", minifySyntax: true, legalComments: "none", logLevel: "warning", external: ["bufferutil", "utf-8-validate"], banner: { js: 'import { createRequire as nefasRequire } from "node:module"; const require = nefasRequire(import.meta.url);' } });
 for (const f of readdirSync(join(root, "app/ui/fonts"))) cpSync(join(root, "app/ui/fonts", f), join(site, "fonts", f));
@@ -46,7 +49,7 @@ function photo(tag: string): string {
 // ---- pages ----
 const all: string[] = [];
 function write(m: Meta, cls: string, page: string, body: string): void {
-  const html = top(m, v) + `<body data-page="${page}" class="${cls}">\n` + header(m, links) + body.trim() + "\n" + footer(links, v, m.name === "start" ? ["fit.js"] : []);
+  const html = top(m, v) + `<body data-page="${page}" class="${cls}">\n` + header(m, links) + body.trim() + "\n" + footer(links, v, m.name === "start" ? ["fit.js"] : m.name === "connect" ? ["try.js"] : []);
   if (/\sstyle="|<script>|\son\w+="/.test(html)) throw new Error(`${m.name}: no inline styles or scripts, the policy of the site forbids them`);
   mkdirSync(dirname(join(site, `${m.name}.html`)), { recursive: true }); writeFileSync(join(site, `${m.name}.html`), html); all.push(m.name);
 }
@@ -61,12 +64,12 @@ for (const f of readdirSync(join(web, "pages")).filter((x) => x.endsWith(".html"
 }
 
 // ---- docs, from the same files that lie in the repository ----
-const DOCS = [["start", "Start", "Basics"], ["models", "The model shelf", "Basics"], ["speed", "How fast it is", "Basics"], ["limits", "What it does not do", "Basics"], ["code", "Call it from your code", "Build"], ["phone", "How the phone connects", "Under the floor"], ["security", "Protection", "Under the floor"]] as const;
+const DOCS = [["start", "Start", "Basics"], ["models", "The model shelf", "Basics"], ["speed", "How fast it is", "Basics"], ["limits", "What it does not do", "Basics"], ["connect", "Connect Nefas", "Build"], ["code", "Call it from your code", "Build"], ["phone", "How the phone connects", "Under the floor"], ["security", "Protection", "Under the floor"]] as const;
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false }), slug = (t: string) => t.toLowerCase().replace(/<[^>]+>|&\w+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-md.renderer.rules.fence = (l, i) => { const [lang = ""] = l[i].info.trim().split(/\s+/); return `<div class="codebox"><div class="cap"><b>${{ sh: "Terminal", js: "JavaScript", json: "JSON" }[lang] ?? "Text"}</b><button type="button" class="copy" data-c="${plain(l[i].content.trimEnd())}">Copy</button></div>\n<pre>${colour(l[i].content.trimEnd(), lang)}</pre></div>\n`; };
+md.renderer.rules.fence = (l, i) => { const [lang = ""] = l[i].info.trim().split(/\s+/); return `<div class="codebox"><div class="cap"><b>${{ sh: "Terminal", js: "JavaScript", json: "JSON", html: "HTML" }[lang] ?? "Text"}</b><button type="button" class="copy" data-c="${plain(l[i].content.trimEnd())}">Copy</button></div>\n<pre>${colour(l[i].content.trimEnd(), lang)}</pre></div>\n`; };
 md.renderer.rules.table_open = () => '<table class="tbl">\n'; md.renderer.rules.bullet_list_open = () => '<ul class="dots">\n';
 function colour(t: string, lang: string): string {
-  const re = lang === "js" ? /("(?:[^"\\]|\\.)*")|(\/\/[^\n]*)|\b(import|from|const|for|await|of|new|if|try|catch|instanceof|break)\b/g : lang === "json" ? /("(?:[^"\\]|\\.)*"(?=\s*:))|("(?:[^"\\]|\\.)*")/g : /("(?:[^"\\]|\\.)*"|'[^']*')|(#[^\n]*)|(?<=^|\n)(curl|npx|npm|export|PORT)\b/g;
+  const re = lang === "js" || lang === "html" ? /("(?:[^"\\]|\\.)*")|(\/\/[^\n]*)|\b(import|from|const|for|await|of|new|if|try|catch|instanceof|break)\b/g : lang === "json" ? /("(?:[^"\\]|\\.)*"(?=\s*:))|("(?:[^"\\]|\\.)*")/g : /("(?:[^"\\]|\\.)*"|'[^']*')|(#[^\n]*)|(?<=^|\n)(curl|npx|npm|export|PORT)\b/g;
   let o = "", at = 0;
   for (const m of t.matchAll(re)) { const c = lang === "json" ? (m[1] ? "k" : "s") : m[1] ? "s" : m[2] ? "c" : "k"; o += plain(t.slice(at, m.index)) + `<span class="${c}">${plain(m[0])}</span>`; at = m.index + m[0].length; }
   return o + plain(t.slice(at));

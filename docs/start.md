@@ -48,6 +48,7 @@ Nefas finds them on your computer by comparing the words and numbers of the ques
 | `npx nefas token` | The access token for your own code. `--new` makes a new one |
 | `npx nefas mcp` | For programs that speak MCP |
 | `npx nefas update` | See if there is a newer version |
+| `npx nefas@latest` | Start the newest version. It takes the place of an older one that still runs, and asks first if that one is busy |
 | `npx nefas remove` | Delete everything Nefas has on this computer |
 
 `--port 4800` lets it listen at another address on your computer.
@@ -66,7 +67,9 @@ Three things, and Settings shows a list of each time one of them happened.
 2. **Web search**, while you have it switched on. The search words go to the search service, and the pages that are read see a visit.
 3. **The phone connection**, while you have it switched on. It goes through a relay that sees only encrypted bytes. See [phone](phone.md).
 
-Your questions, files, voice, pictures and characters stay on your computer.
+A website you connected with [Connect Nefas](connect.md) is a case of its own. It sees what you type on that site and the answers it gets, as any website does.
+
+Everything else, your questions, files, voice, pictures and characters, stays on your computer.
 
 ## When something does not work
 

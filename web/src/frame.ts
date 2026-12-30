@@ -34,7 +34,7 @@ export const top = (m: Meta, v: (f: string) => string) => `<!doctype html>
 `;
 const cur = (m: Meta, h: string) => m.name === h || (h === "developers" && m.name.startsWith("docs")) ? ' class="cur"' : "";
 /** Below 1100 pixels the links stand in this menu, which opens without any script. */
-const MENU: [string, string][] = [...NAV, ["docs", "Docs"], ["token", "$NEFAS"], ["questions", "Questions"], ["updates", "Updates"]];
+const MENU: [string, string][] = [...NAV, ["connect", "Connect Nefas"], ["docs", "Docs"], ["token", "$NEFAS"], ["questions", "Questions"], ["updates", "Updates"]];
 export const header = (m: Meta, l: Links) => `<header class="head${m.name === "index" ? "" : " solid"}">
   <a class="brand" href="/" aria-label="Nefas, home"><span id="logo"></span></a>
   <nav class="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="/${h}"${cur(m, h)}>${t}</a>`).join("")}</nav>
@@ -53,7 +53,7 @@ export const footer = (l: Links, v: (f: string) => string, more: string[] = []) 
     <div class="wrap">
       <div><a class="brand" href="/"><span id="logo2"></span>Nefas</a><p>Uncensored AI that runs on your own computer. Open source.</p></div>
       <div><h4>The house</h4><ul><li><a href="/inside">Look inside</a></li><li><a href="/features">Features</a></li><li><a href="/start">Start</a></li><li><a href="/models">Models</a></li><li><a href="/your-phone">Phone</a></li></ul></div>
-      <div><h4>Build</h4><ul><li><a href="/developers">Developers</a></li><li><a href="/docs">Docs</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="${l.github}">GitHub</a></li></ul></div>
+      <div><h4>Build</h4><ul><li><a href="/connect">Connect Nefas</a></li><li><a href="/developers">Developers</a></li><li><a href="/docs">Docs</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="${l.github}">GitHub</a></li></ul></div>
       <div><h4>More</h4><ul><li><a href="/token">$NEFAS</a></li><li><a href="/questions">Questions</a></li><li><a href="/updates">Updates</a></li><li><a href="/status">Status</a></li><li><a href="${l.x}">X</a></li></ul></div>
       <div><h4>Small print</h4><ul><li><a href="/risk">Own risk</a></li><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
     </div>

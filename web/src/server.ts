@@ -68,9 +68,10 @@ export function createSite(o: SiteOptions) {
   const status = () => `<ul class="status">${row(true, "This site", "You are reading it, so it works.")}${row(relayOk, "Phone connection", relayOk ? "The relay answers. Paired phones can reach the computer at home." : "The relay does not answer right now. Nefas on your computer works as always, only the phone has to wait.")}${row(true, "Who can use the phone connection", setting.holder ? `Wallets that hold at least ${plain(setting.holder.amount)} $NEFAS.` : "Everybody. No wallet is needed right now.")}${version ? row(true, "Newest version", `Nefas ${version}. Type npx nefas@latest to get it.`) : ""}</ul><p class="hush">Looked at ${new Date(now()).toISOString().slice(0, 16).replace("T", " ")} UTC.</p>`;
 
   // ---- answers ----
-  const HEAD = (host: string, app: boolean): Record<string, string> => ({
-    "content-security-policy": `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' wss://${host} ws://${host}; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'${app ? "; require-trusted-types-for 'script'; trusted-types 'none'" : ""}`,
-    "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "cross-origin-opener-policy": "same-origin",
+  /** /connect is the one page here that asks the Nefas of the visitor, as every other site with the button does. */
+  const HEAD = (host: string, app: boolean, connect: boolean): Record<string, string> => ({
+    "content-security-policy": `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' wss://${host} ws://${host}${connect ? " http://localhost:4747" : ""}; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'${app ? "; require-trusted-types-for 'script'; trusted-types 'none'" : ""}`,
+    "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "x-frame-options": "DENY", "cross-origin-opener-policy": connect ? "same-origin-allow-popups" : "same-origin",
     "permissions-policy": app ? "microphone=(self), camera=(), geolocation=(), payment=()" : "microphone=(), camera=(), geolocation=(), payment=()", "strict-transport-security": "max-age=63072000; includeSubDomains",
   });
   function send(q: IncomingMessage, r: ServerResponse, f: File, code = 200, long = false): void {
@@ -89,7 +90,8 @@ export function createSite(o: SiteOptions) {
     if (path === "/relay" || path.startsWith("/relay/")) return own ? void own.server.emit("request", q, r) : void hand(q, r);
     if (path === "/updates.xml") { r.writeHead(200, { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "no-cache" }); r.end(q.method === "HEAD" ? undefined : feed()); return; }
     if (path === "/health") { r.writeHead(200, { "content-type": "text/plain" }); r.end("ok"); return; }
-    for (const [k, v] of Object.entries(HEAD(host, path === "/phone" || path === "/inside"))) r.setHeader(k, v);
+    for (const [k, v] of Object.entries(HEAD(host, path === "/phone" || path === "/inside", path === "/connect"))) r.setHeader(k, v);
+    if (path === "/connect.js") { r.setHeader("access-control-allow-origin", "*"); r.setHeader("cross-origin-resource-policy", "cross-origin"); }
     if (o.hidden) r.setHeader("x-robots-tag", "noindex, nofollow");
     if (q.method !== "GET" && q.method !== "HEAD") { r.writeHead(405, { allow: "GET, HEAD" }); r.end(); return; }
     const to = path.length > 1 && path.endsWith("/") ? path.replace(/\/+$/, "") : /\.html$/.test(path) ? path.replace(/(\/index)?\.html$/, "") || "/" : null;
